@@ -2,7 +2,7 @@
 
 Esta carpeta guarda el TPI **tal cual se entregó** en 2024, sin ningún cambio. Sirve como borrador histórico; la versión que se mantiene está en [`../src`](../src).
 
-El commit que agrega esta carpeta tiene el tag [`entrega-2024`](../../../tree/entrega-2024).
+El commit que agrega esta carpeta tiene el tag [`entrega-2024`](https://github.com/wolkowyski/TPI-SSL-2024/tree/entrega-2024).
 
 | Ruta | Contenido |
 |---|---|

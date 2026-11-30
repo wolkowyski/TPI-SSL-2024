@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ejemplo</title>
+<style>
+  body { font-family: "Segoe UI", Roboto, Arial, sans-serif; background: #f3f4f6; color: #1f2937;
+         margin: 0; padding: 32px; line-height: 1.45; }
+  main { max-width: 960px; margin: 0 auto; }
+  .empresa { background: #fff; margin-bottom: 28px; border-radius: 6px; }
+  h1 { margin: 0 0 4px; font-size: 1.8rem; }
+  h2 { margin: 24px 0 4px; padding-bottom: 4px; border-bottom: 2px solid #d1d5db; font-size: 1.35rem; }
+  h3 { margin: 16px 0 6px; font-size: 1.1rem; color: #374151; }
+  .datos, .jefe { color: #4b5563; margin: 4px 0; font-size: .95rem; }
+  ul { padding-left: 22px; }
+  li { margin: 10px 0; }
+  .cargo { color: #4b5563; }
+  .estado-inactivo { color: #b91c1c; font-size: .85rem; }
+  table { border-collapse: collapse; margin: 6px 0 4px; font-size: .9rem; min-width: 60%; }
+  th, td { border: 1px solid #9ca3af; padding: 4px 10px; text-align: left; }
+  th { background: #e5e7eb; }
+  .vacio { color: #6b7280; font-style: italic; }
+  footer { color: #6b7280; font-size: .85rem; text-align: center; margin-top: 12px; word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+<div class="empresa" style="border: 1px solid gray; padding: 20px;">
+<h1>Mc Donalds</h1>
+<p class="datos">Fundada en 2005 · Calle Falsa 123, Springfield, USA · Ingresos anuales: $ 200.000,25 · No es PyME</p>
+<p><a href="https://www.mcdonalds.com.ar" target="_blank" rel="noopener">https://www.mcdonalds.com.ar</a></p>
+<h2>Ventas</h2>
+<p class="jefe">Jefe: Cosme Fulanito</p>
+<h3>Mc Donalds JUC</h3>
+<p class="jefe">Jefe: Krusty</p>
+<ul>
+<li><strong>Sideshow Mel</strong><div class="cargo">Product Analyst · 30 años · contratado el 10/09/2023 · salario $ 1.250,50</div>
+<table>
+<tr><th>Nombre</th><th>Estado</th><th>Fecha de inicio</th><th>Fecha de fin</th></tr>
+<tr><td>Mc Flurry</td><td>In progress</td><td>10/01/2022</td><td>25/08/2025</td></tr>
+<tr><td>Mcnifica</td><td>Done</td><td>13/10/2020</td><td>01/01/2024</td></tr>
+</table></li>
+<li><strong>Krusty</strong><div class="cargo">Developer · 45 años · contratado el 15/05/2020 · salario $ 32.250,65</div>
+<table>
+<tr><th>Nombre</th><th>Estado</th><th>Fecha de inicio</th><th>Fecha de fin</th></tr>
+<tr><td>Mc chicken</td><td>On hold</td><td>10/01/2022</td><td>—</td></tr>
+</table></li>
+</ul>
+<h3>Mc Donalds Chicken</h3>
+<p class="jefe">Jefe: Principal Skinner</p>
+<ul>
+<li><strong>Principal Skinner</strong><div class="cargo">Project Manager · 30 años · contratado el 10/09/2023 · salario $ 150,65</div>
+<table>
+<tr><th>Nombre</th><th>Estado</th><th>Fecha de inicio</th><th>Fecha de fin</th></tr>
+<tr><td>Chicken burger</td><td>In progress</td><td>10/01/2022</td><td>25/08/2025</td></tr>
+<tr><td>Rechicken</td><td>Done</td><td>13/10/2020</td><td>01/01/2024</td></tr>
+</table></li>
+<li><strong>Edna Krabappel</strong> <span class="estado-inactivo">(inactivo)</span><div class="cargo">Marketing · 35 años · contratado el 15/05/2020 · salario $ 350,65</div>
+<table>
+<tr><th>Nombre</th><th>Estado</th><th>Fecha de inicio</th><th>Fecha de fin</th></tr>
+<tr><td>Chicken roll</td><td>Canceled</td><td>10/01/2022</td><td>20/02/2022</td></tr>
+</table></li>
+</ul>
+<h2>Compras</h2>
+<p class="jefe">Jefe: Fat Tony</p>
+<h3>Comestibles</h3>
+<p class="jefe">Jefe: Apu Nahasapeemape</p>
+<ul>
+<li><strong>Apu Nahasapeemape</strong><div class="cargo">Product Analyst · 34 años · contratado el 10/09/2023 · salario $ 250,65</div>
+<table>
+<tr><th>Nombre</th><th>Estado</th><th>Fecha de inicio</th><th>Fecha de fin</th></tr>
+<tr><td>kwik-e-mart</td><td>In progress</td><td>10/01/2022</td><td>—</td></tr>
+</table></li>
+</ul>
+<h3>Cobranzas</h3>
+<p class="vacio">Sin empleados.</p>
+</div>
+<div class="empresa" style="border: 1px solid gray; padding: 20px;">
+<h1>Beetroot squad</h1>
+<p class="datos">Fundada en 1990 · Calle Falsa 333, shelbyville, USA · Ingresos anuales: $ 2.000,25 · PyME</p>
+<h2>Produccion</h2>
+<p class="jefe">Jefe: Shelbyville Manhattan</p>
+<h3>Desarrollo</h3>
+<p class="jefe">Jefe: Jack Bauer</p>
+<ul>
+<li><strong>Jack Bauer</strong><div class="cargo">Developer · 30 años · contratado el 10/09/1991 · salario $ 10,65</div>
+<table>
+<tr><th>Nombre</th><th>Estado</th><th>Fecha de inicio</th><th>Fecha de fin</th></tr>
+<tr><td>Jugo betabel</td><td>In progress</td><td>10/01/2022</td><td>—</td></tr>
+</table></li>
+<li><strong>Shelby</strong><div class="cargo">Developer · 8 años · contratado el 15/05/2010 · salario $ 50,65</div>
+<p class="vacio">Sin proyectos asignados.</p></li>
+</ul>
+</div>
+<footer>Versión 1.0 · Firma digital: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9</footer>
+</main>
+</body>
+</html>
