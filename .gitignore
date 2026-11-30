@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# PyInstaller
+build/
+dist/
+
+# PLY generated tables (rebuilt automatically when needed)
+parser.out
+parsetab.py
+
+# HTML generated when running the parser over jsons/ (the curated example lives in ejemplos/)
+jsons/**/*.html
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
