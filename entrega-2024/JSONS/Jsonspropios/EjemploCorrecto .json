@@ -1,0 +1,194 @@
+{
+    "empresas": [
+        {
+            "nombre_empresa": "Cetrogar",
+            "fundacion": 1980,
+            "direccion": {
+                "calle": "Juan Domingo Perón 201",
+                "ciudad": "Resistencia",
+                "pais": "Argentina"
+            },
+            "ingresos_anuales": 400000000.00,
+            "pyme": false,
+            "link": "https://www.cetrogar.com.ar",
+            "departamentos": [
+                {
+                    "nombre": "Ventas",
+                    "jefe": "Pedro Picapiedras",
+                    "subdepartamentos": [
+                        {
+                            "nombre": "Electrodomésticos",
+                            "jefe": "Thomas Alba Edison",
+                            "empleados": [
+                                {
+                                    "nombre": "Luis Diaz",
+                                    "edad": 45,
+                                    "cargo": "Marketing",
+                                    "salario": 300000.00,
+                                    "activo": true,
+                                    "fecha_contratacion": "2020-08-21",
+                                    "proyectos": [
+                                        {
+                                            "nombre": "Microondas",
+                                            "estado": "Done",
+                                            "fecha_inicio": "2022-01-10",
+                                            "fecha_fin": "2022-08-25"
+                                        },
+                                        {
+                                            "nombre": "Heladera AFA",
+                                            "estado": "In progress",
+                                            "fecha_inicio": "2022-12-18",
+                                            "fecha_fin": "2024-01-01"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "nombre": "Roberto Castañuela",
+                                    "edad": 45,
+                                    "cargo": "Developer",
+                                    "salario": 32250.65,
+                                    "activo": true,
+                                    "fecha_contratacion": "2020-05-15",
+                                    "proyectos": [
+                                        {
+                                            "nombre": "Horno electrico",
+                                            "estado": "On hold",
+                                            "fecha_inicio": "2022-01-10"
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "nombre": "Cobranzas",
+                            "empleados": [
+                                {
+                                
+                                
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "nombre": "Atencion al cliente",
+                    "subdepartamentos": [
+                        {
+                            "nombre": "Quejas",
+                            "jefe": "Norberto Diaz",
+                            "empleados": [
+                                {
+                                    "nombre": "Apu Nahasapeemape",
+                                    "edad": null,
+                                    "cargo": "Marketing",
+                                    "salario": 250000.65,
+                                    "activo": true,
+                                    "fecha_contratacion": "2023-09-10",
+                                    "proyectos": [
+                                        {
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "nombre_empresa": "AFA SELECCION",
+            "fundacion": 1893,
+            "ingresos_anuales": 999999999.99,
+            "pyme": true,
+            "departamentos": [
+                {
+                    "nombre": "Partidos",
+                    "jefe": "Lionel Scaloni",
+                    "subdepartamentos": [
+                        {
+                            "nombre": "Delantera",
+                            "empleados": [
+                                {
+                                    "nombre": "Lionel Messi",
+                                    "edad": 37,
+                                    "cargo": "Developer",
+                                    "salario": 102220.65,
+                                    "activo": true,
+                                    "fecha_contratacion": "2004-09-10",
+                                    "proyectos": [
+                                        {
+                                            "nombre": "Copa America 2024",
+                                            "estado": "In progress",
+                                            "fecha_inicio": "2024-06-20"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "nombre": "Angel Di Maria",
+                                    "edad": 36,
+                                    "cargo": "DB admin",
+                                    "salario": 350000.65,
+                                    "activo": true,
+                                    "fecha_contratacion": "2006-02-14",
+                                    "proyectos": [
+                                        {
+                                            "nombre": "Copa Russia 2018",
+                                            "estado": "Canceled",
+                                            "fecha_inicio": "2018-06-10",
+                                            "fecha_fin": "2018-07-20"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "nombre": "Defensa",
+                    "subdepartamentos": [
+                        {
+                            "nombre" : "linea de cuatro",
+                            "jefe": "Emiliano Martinez",
+                            "empleados": [
+                                {
+                                    "nombre": "Cuti Romero",
+                                    "edad": 26,
+                                    "cargo": "Project Manager",
+                                    "salario": 150000.65,
+                                    "activo": true,
+                                    "fecha_contratacion": "2021-09-10",
+                                    "proyectos": [
+                                        {
+                                            "nombre": "Copa Mundial",
+                                            "estado": "Done",
+                                            "fecha_inicio": "2022-11-20",
+                                            "fecha_fin": "2024-12-18"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "nombre": "Otamendi",
+                                    "edad": 35,
+                                    "cargo": "DB admin",
+                                    "salario": 350000.65,
+                                    "activo": true,
+                                    "fecha_contratacion": "2009-05-15",
+                                    "proyectos": [
+                                        {
+                                            "nombre": "Copa America 2021",
+                                            "estado": "Done",
+                                            "fecha_inicio": "2021-01-10",
+                                            "fecha_fin": "2021-02-20"
+                                        }
+                                    ]
+                              }
+                            ]
+                        }
+                    ]
+                }
+            ]
+         }
+    ],
+    "version": "4.0",
+    "firma_digital": "eyJhbGciOiJIUzI1NiIsInR5cTRAEMELACOPAMESSICI6IkpXVCJ9"
+}
