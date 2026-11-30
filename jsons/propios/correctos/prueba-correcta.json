@@ -1,0 +1,187 @@
+{
+    "empresas": [
+        {
+            "nombre_empresa": "Cetrogar",
+            "fundacion": 1980,
+            "direccion": {
+                "calle": "Juan Domingo Perón 201",
+                "ciudad": "Resistencia",
+                "pais": "Argentina"
+            },
+            "ingresos_anuales": 400000000.00,
+            "pyme": false,
+            "link": "https://www.cetrogar.com.ar",
+            "departamentos": [
+                {
+                    "nombre": "Ventas",
+                    "jefe": "Pedro Picapiedras",
+                    "subdepartamentos": [
+                        {
+                            "nombre": "Electrodomésticos",
+                            "jefe": "Thomas Alba Edison",
+                            "empleados": [
+                                {
+                                    "nombre": "Luis Diaz",
+                                    "edad": 45,
+                                    "cargo": "Marketing",
+                                    "salario": 300000.00,
+                                    "activo": true,
+                                    "fecha_contratacion": "2020-08-21",
+                                    "proyectos": [
+                                        {
+                                            "nombre": "Microondas",
+                                            "estado": "Done",
+                                            "fecha_inicio": "2022-01-10",
+                                            "fecha_fin": "2022-08-25"
+                                        },
+                                        {
+                                            "nombre": "Heladera AFA",
+                                            "estado": "In progress",
+                                            "fecha_inicio": "2022-12-18",
+                                            "fecha_fin": "2024-01-01"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "nombre": "Roberto Castañuela",
+                                    "edad": 45,
+                                    "cargo": "Developer",
+                                    "salario": 32250.65,
+                                    "activo": true,
+                                    "fecha_contratacion": "2020-05-15",
+                                    "proyectos": [
+                                        {
+                                            "nombre": "Horno electrico",
+                                            "estado": null,
+                                            "fecha_inicio": "2022-01-10"
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "nombre": "Atención al cliente",
+                            "jefe": "Lionel Messi",
+                            "empleados": [
+                                {
+                                    "nombre": "Emiliano Martinez",
+                                    "edad": 30,
+                                    "cargo": "Project Manager",
+                                    "salario": 150000.65,
+                                    "activo": true,
+                                    "fecha_contratacion": "2023-09-10",
+                                    "proyectos": [
+                                        {
+                                            "nombre": "Copa America",
+                                            "estado": "In progress",
+                                            "fecha_inicio": "2024-06-20",
+                                            "fecha_fin": "2024-07-14"
+                                        },
+                                        {
+                                            "nombre": "Copa Mundial",
+                                            "estado": "Done",
+                                            "fecha_inicio": "2022-11-20",
+                                            "fecha_fin": "2024-12-18"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "nombre": "Angel Di Maria",
+                                    "edad": 35,
+                                    "cargo": "DB admin",
+                                    "salario": 350000.65,
+                                    "activo": true,
+                                    "fecha_contratacion": "2009-05-15",
+                                    "proyectos": [
+                                        {
+                                            "nombre": "Chicken roll",
+                                            "estado": "Canceled",
+                                            "fecha_inicio": "2022-01-10",
+                                            "fecha_fin": "2022-02-20"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "nombre": "Compras",
+                    "subdepartamentos": [
+                        {
+                            "nombre": "Comestibles",
+                            "jefe": "Apu Nahasapeemape",
+                            "empleados": [
+                                {
+                                    "nombre": "Apu Nahasapeemape",
+                                    "edad": null,
+                                    "cargo": "Product Analyst",
+                                    "salario": 250.65,
+                                    "activo": true,
+                                    "fecha_contratacion": "2023-09-10",
+                                    "proyectos": [
+                                        {
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "nombre": "Cobranzas",
+                            "empleados": []
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "nombre_empresa": "Mostaza",
+            "fundacion": 2010,
+            "ingresos_anuales": 2000.25,
+            "pyme": true,
+            "link": "https://www.mostazaweb.com.ar",
+            "departamentos": [
+                {
+                    "nombre": "Produccion",
+                    "jefe": null,
+                    "subdepartamentos": [
+                        {
+                            "nombre": "Cocina",
+                            "empleados": [
+                                {
+                                    "nombre": "Jack Bauer",
+                                    "edad": 30,
+                                    "cargo": "Developer",
+                                    "salario": 102220.65,
+                                    "activo": true,
+                                    "fecha_contratacion": "1991-09-10",
+                                    "proyectos": [
+                                        {
+                                            "nombre": "MegaDibu",
+                                            "estado": "Done",
+                                            "fecha_inicio": "2023-01-10"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "nombre": "Dibu",
+                                    "edad": 28,
+                                    "cargo": "Marketing",
+                                    "salario": 500300.65,
+                                    "activo": true,
+                                    "fecha_contratacion": "2021-05-15",
+                                    "proyectos": [
+                                        {
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "version": "4.0",
+    "firma_digital": "eyJhbGciOiJIUzI1NiIsInR5cTRAEMELACOPAMESSICI6IkpXVCJ9"
+}
