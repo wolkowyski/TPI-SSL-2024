@@ -1,0 +1,8 @@
+line-length = 120
+target-version = "py310"
+# entrega-2024/ is the code exactly as it was delivered: kept as is on purpose
+extend-exclude = ["entrega-2024"]
+
+[lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]
