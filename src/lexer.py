@@ -253,7 +253,12 @@ def describe(tok):
 # Console mode (the menu from the 2024 delivery)
 # --------------------------------------------------------------------------
 
+# Exit codes of `lexer.py archivo.json`, so scripts can tell the cases apart
+EXIT_OK, EXIT_LEXICAL_ERRORS, EXIT_CANNOT_READ = 0, 1, 2
+
+
 def print_analysis(text):
+    """Print the token table and the lexical errors. Returns True if there were none."""
     found, errors = tokenize(text)
     print(f"\n{'Línea':>5}  {'Token':<20} Valor")
     print(f"{'-' * 5}  {'-' * 20} {'-' * 40}")
@@ -267,6 +272,7 @@ def print_analysis(text):
     else:
         print("Sin errores léxicos.")
     print()
+    return not errors
 
 
 def read_until_eof():
@@ -276,19 +282,20 @@ def read_until_eof():
 
 
 def analyze_file(path):
+    """Analyze a .json file and return the exit code (EXIT_OK, EXIT_LEXICAL_ERRORS or EXIT_CANNOT_READ)."""
     if not path.lower().endswith('.json'):
         print(f"Error de ejecución: '{path}' no tiene extensión .json\n")
-        return
+        return EXIT_CANNOT_READ
     try:
         with open(path, encoding='utf-8') as f:
             text = f.read()
     except FileNotFoundError:
         print(f"Error de ejecución: no existe el archivo '{path}'\n")
-        return
+        return EXIT_CANNOT_READ
     except UnicodeDecodeError:
         print(f"Error de ejecución: '{path}' no está codificado en UTF-8\n")
-        return
-    print_analysis(text)
+        return EXIT_CANNOT_READ
+    return EXIT_OK if print_analysis(text) else EXIT_LEXICAL_ERRORS
 
 
 def menu():
@@ -320,6 +327,6 @@ if __name__ == '__main__':
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     if len(sys.argv) > 1:
-        analyze_file(sys.argv[1])
+        sys.exit(analyze_file(sys.argv[1]))
     else:
         menu()

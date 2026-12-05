@@ -1,9 +1,11 @@
 """Unit tests for the lexer: token types, values and the validations of the assignment."""
 import os
+import subprocess
 import sys
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'src'))
 
 from lexer import tokenize  # noqa: E402
 
@@ -80,6 +82,29 @@ class LexicalErrors(unittest.TestCase):
         found, errors = tokenize('-1, "2024-99-01", 5')
         self.assertEqual(len(errors), 2)
         self.assertEqual([t.type for t in found], ['COMA', 'COMA', 'INTEGER'])
+
+
+class ConsoleMode(unittest.TestCase):
+    """`lexer.py archivo.json` (and lexer.exe) must say through its exit code whether the file is valid."""
+
+    def run_lexer(self, *args):
+        return subprocess.run([sys.executable, os.path.join(ROOT, 'src', 'lexer.py'), *args],
+                              capture_output=True, encoding='utf-8', stdin=subprocess.DEVNULL)
+
+    def test_valid_file_exits_with_0(self):
+        result = self.run_lexer(os.path.join(ROOT, 'jsons', 'catedra', 'ejemplo.json'))
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn('Sin errores léxicos.', result.stdout)
+
+    def test_file_with_lexical_errors_exits_with_1(self):
+        result = self.run_lexer(os.path.join(ROOT, 'jsons', 'catedra', 'ejemplo-con-errores.json'))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('errores léxicos:', result.stdout)
+
+    def test_unreadable_file_exits_with_2(self):
+        for path in ('no-existe.json', 'README.md'):
+            with self.subTest(path=path):
+                self.assertEqual(self.run_lexer(os.path.join(ROOT, path)).returncode, 2)
 
 
 if __name__ == '__main__':

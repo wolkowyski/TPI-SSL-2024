@@ -1,0 +1,79 @@
+name: Release
+
+# Builds lexer.exe and parser.exe with PyInstaller and runs them on every pull
+# request. Pushing a tag such as v1.1 also publishes them in a draft release.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: src
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install -r ../requirements-empaquetado.txt
+      - run: pyinstaller lexer.spec
+      - run: pyinstaller parser.spec
+
+      - name: lexer.exe accepts the assignment example
+        run: |
+          ./dist/lexer.exe ../jsons/catedra/ejemplo.json < /dev/null > salida.txt
+          tail -3 salida.txt
+          grep -q "Sin errores léxicos" salida.txt
+
+      - name: lexer.exe fails on the example with errors
+        run: |
+          set +e
+          ./dist/lexer.exe ../jsons/catedra/ejemplo-con-errores.json < /dev/null > /dev/null
+          test $? -eq 1
+
+      - name: parser.exe opens its window
+        shell: pwsh
+        run: |
+          $p = Start-Process .\dist\parser.exe -PassThru
+          $window = $null
+          foreach ($i in 1..60) {
+            Start-Sleep 1
+            $window = Get-Process parser -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1
+            if ($window) { break }
+          }
+          # A one-file exe is a bootloader plus a child process: close both
+          taskkill /PID $p.Id /T /F | Out-Null
+          if (-not $window) { throw "parser.exe did not open a window" }
+          "Window: $($window.MainWindowTitle)"
+          # A crash at startup also opens a window, titled "Unhandled exception..."
+          if ($window.MainWindowTitle -notlike "Int*rprete JSON*") { throw "Unexpected window: $($window.MainWindowTitle)" }
+
+      - run: cd dist && sha256sum lexer.exe parser.exe > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ejecutables
+          path: |
+            src/dist/lexer.exe
+            src/dist/parser.exe
+            src/dist/SHA256SUMS.txt
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ejecutables
+          path: ejecutables
+      - uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          files: ejecutables/*
