@@ -1,9 +1,10 @@
 # TPI SSL 2024 · Intérprete JSON y traductor a HTML
 
-[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 [![PLY](https://img.shields.io/badge/PLY-lex%20%2F%20yacc-555)](https://github.com/dabeaz/ply)
 [![Tkinter](https://img.shields.io/badge/GUI-Tkinter-informational)](https://docs.python.org/3/library/tkinter.html)
 [![Tests](https://github.com/wolkowyski/TPI-SSL-2024/actions/workflows/tests.yml/badge.svg)](https://github.com/wolkowyski/TPI-SSL-2024/actions/workflows/tests.yml)
+[![Release](https://github.com/wolkowyski/TPI-SSL-2024/actions/workflows/release.yml/badge.svg)](https://github.com/wolkowyski/TPI-SSL-2024/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **[⬇ Descargar los ejecutables para Windows](https://github.com/wolkowyski/TPI-SSL-2024/releases/latest)**: con `parser.exe` se abre la interfaz completa y no hace falta instalar Python.
@@ -11,7 +12,7 @@
 Trabajo Práctico Integrador de **Sintaxis y Semántica de los Lenguajes** (UTN FRRe, 2024).
 Es un intérprete para un formato JSON que describe *empresas*, con sus departamentos, subdepartamentos, empleados y proyectos. Valida el documento con un analizador léxico y uno sintáctico LALR, y lo traduce a una página HTML.
 
-**Grupo Autómatas Infinitos:** Elisa Brites · Junior Collazo · Carla Urturi · Braian Leonel Wolkowyski
+**Grupo Autómatas Infinitos** · [Braian Wolkowyski](https://github.com/wolkowyski)
 
 🎥 [Video de la presentación](https://youtu.be/CKHBG_Ex4EU) · 📄 [Consigna](doc/consigna/SSL2024-TPI_InterpreteJSON.pdf) · 📘 [Documentación completa](doc/Documentaci%C3%B3n%20-%20Carpeta%20Completa.pdf)
 
@@ -31,6 +32,18 @@ HTML generado a partir de [`jsons/catedra/ejemplo.json`](jsons/catedra/ejemplo.j
 ![HTML generado](capturas/html-generado.png)
 
 ## Qué hace
+
+```mermaid
+flowchart LR
+    A["Archivo .json<br/>o texto pegado"] --> L["Lexer<br/>ply.lex<br/>src/lexer.py"]
+    L -- tokens --> P["Parser LALR<br/>ply.yacc<br/>src/parser.py"]
+    P -- "árbol del documento" --> H["Traductor<br/>src/traductor_html.py"]
+    H --> O["archivo.html<br/>junto al .json"]
+    L -. "todos los errores léxicos" .-> E["Errores con línea,<br/>columna y qué se esperaba"]
+    P -. "primer error sintáctico" .-> E
+    I["Interfaz Tkinter<br/>src/interfaz.py"] --- L
+    I --- P
+```
 
 | Etapa | Archivo | Detalle |
 |---|---|---|
@@ -61,7 +74,7 @@ En [Releases](https://github.com/wolkowyski/TPI-SSL-2024/releases/latest) hay do
 - `parser.exe`: abre la interfaz gráfica. También acepta un `.json` como argumento, o que arrastres el archivo sobre el `.exe`.
 - `lexer.exe`: abre el menú de consola del analizador léxico.
 
-Ahí también están los ejecutables originales de 2024.
+Los genera GitHub Actions con PyInstaller y los ejecuta antes de publicarlos; `SHA256SUMS.txt` sirve para verificar la descarga. Los ejecutables originales de 2024 están en la release [v1.0](https://github.com/wolkowyski/TPI-SSL-2024/releases/tag/v1.0), dentro de la copia comprimida de la entrega.
 
 ### Desde el código
 
@@ -75,6 +88,8 @@ python src/lexer.py jsons/catedra/ejemplo.json       # tabla de tokens de un arc
 ```
 
 El HTML se guarda junto al JSON, con el mismo nombre y extensión `.html`, como pide la consigna.
+
+Con un archivo como argumento, los dos terminan con un código de salida que se puede usar desde un script: `parser.py` devuelve 0 si el documento es válido y 1 si tiene errores; `lexer.py` devuelve 0 sin errores léxicos, 1 con errores léxicos y 2 si no puede leer el archivo.
 
 ## Control de errores
 
@@ -139,15 +154,15 @@ python -m unittest discover -s tests -v
 ```
 
 - [`tests/test_casos.py`](tests/test_casos.py): pasa todos los archivos de [`jsons/`](jsons). Los correctos no deben dar errores, y los que tienen errores deben informarlos en las líneas esperadas.
-- [`tests/test_lexer.py`](tests/test_lexer.py): tokens, valores y cada validación léxica de la consigna.
+- [`tests/test_lexer.py`](tests/test_lexer.py): tokens, valores, cada validación léxica de la consigna y los códigos de salida de `lexer.py`.
 - [`tests/test_html.py`](tests/test_html.py): la estructura del HTML que pide la consigna y que cada proyecto quede debajo de su empleado. Este último es el error de orden de 2024.
 
-GitHub Actions corre las pruebas en cada push, con Python 3.11 y 3.14.
+GitHub Actions corre `ruff` y las pruebas en Linux y Windows (Python 3.15, y 3.10 como mínimo). En cada PR además genera `lexer.exe` y `parser.exe` y los ejecuta: el lexer sobre el ejemplo de la cátedra (válido) y sobre el ejemplo con errores, y el parser abriendo su ventana.
 
 Para regenerar los ejecutables:
 
 ```bash
-pip install pyinstaller
+pip install -r requirements-empaquetado.txt
 cd src
 pyinstaller parser.spec
 pyinstaller lexer.spec
@@ -163,9 +178,13 @@ En [`doc/`](doc):
 - *PowerPoint Presentación v.10*: la presentación de la exposición final.
 - [`doc/2da-entrega/`](doc/2da-entrega): el informe de la segunda entrega (lexer) y la gramática de la primera.
 
-**Limitaciones que siguen vigentes:**
+## Límites
+
 - El análisis sintáctico se detiene en el primer error, igual que en la entrega. Los errores léxicos sí se informan todos.
 - Como pide la consigna, no se controla que el día corresponda al mes (por ejemplo, se acepta el 31 de febrero).
+- Los órdenes de claves permitidos están enumerados en la gramática, así que agregar una clave opcional multiplica las producciones. Se mantuvo así porque es la gramática que se entregó y defendió.
+- Los ejecutables son solo para Windows y no están firmados: Windows SmartScreen puede pedir confirmación. En Linux o macOS se usa desde el código.
+- [`entrega-2024/`](entrega-2024) queda tal cual se entregó: no pasa por `ruff` ni por las pruebas, y conserva sus errores (por ejemplo, el orden de los proyectos en el HTML).
 
 ## Licencia
 
