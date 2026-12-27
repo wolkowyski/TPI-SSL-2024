@@ -19,13 +19,14 @@ This is how the page looked with the example of the assignment, [`ejemplo.json`]
 
 ## In the grammar
 
-Of the 112 productions handed in, 110 are the same. Two were corrected and five were added, all of them for documents that the assignment allows. Today there are 117.
+Of the 112 productions handed in, 110 are the same. Two were corrected and eleven were added, all of them for documents that the assignment allows. Today there are 123.
 
 | Production | Why |
 |---|---|
 | `expresion_SIGMA : ILLAVE V COMA E COMA FD DLLAVE` | The comma before `FD` was missing |
 | `CARGONT : CARGO DOSPUNTOS DEVOPS` | `"Marketing Devops"` was a single position, and the assignment has two |
-| `DIR : DIRECCION DOSPUNTOS NULL`, `V : VERSION DOSPUNTOS NULL`, `FD : FIRMA_DIGITAL DOSPUNTOS NULL` | An optional key can be `null` |
+| `DIR : DIRECCION DOSPUNTOS NULL`, `LINKNT : LINK DOSPUNTOS NULL`, `V : VERSION DOSPUNTOS NULL`, `FD : FIRMA_DIGITAL DOSPUNTOS NULL` | An optional key can be `null` |
+| `CIU : CIUDAD DOSPUNTOS NOMBREPROPIO`, and the same in `CAL`, `PAISNT`, `V` and `FD` | The lexer takes two capitalized words, such as `"Buenos Aires"`, for a proper name, and these keys only took a `STRING` |
 | `PROYECTOSNT : PROYECTOS DOSPUNTOS ICORCHETE DCORCHETE` | It can also be an empty list |
 | `V : VERSION DOSPUNTOS STRING` | The assignment says that `version` is a text |
 

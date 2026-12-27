@@ -164,7 +164,7 @@ Each piece of the text, with its line and its type. It helps to understand why t
 | Employee | **as shown** | `nombre` `edad`? `cargo` `salario` `activo` `fecha_contratación` `proyectos`? |
 | Project | **as shown** | `nombre` `estado`? `fecha_inicio` `fecha_fin`? |
 
-The ones with a question mark can be missing or, except `link`, be `null`.
+The ones with a question mark can be missing or be `null`.
 
 - **`cargo`** is one of `Product Analyst`, `Project Manager`, `UX designer`, `Marketing`, `Developer`, `Devops` or `DB admin`.
 - **`estado`** is one of `To do`, `In progress`, `Canceled`, `Done` or `On hold`.
@@ -191,7 +191,7 @@ The order is written in the grammar itself. If the keys can go in any order, eac
   <img src="docs/img/en/automaton-light.svg" alt="The states of the parser between the keys of a project. After nombre it accepts estado or fecha_inicio; after estado, only fecha_inicio; then the object can end or go on with fecha_fin. Any other key is an error, and the message lists what that state accepts" width="100%">
 </picture>
 
-That is also where the messages come from. PLY turns the grammar into a LALR parser with 321 states, and each state knows which tokens can follow. When another one arrives, the program reads that list and shows it with the names of the keys.
+That is also where the messages come from. PLY turns the grammar into a LALR parser with 327 states, and each state knows which tokens can follow. When another one arrives, the program reads that list and shows it with the names of the keys.
 
 <details>
 <summary><b>What it costs, and another way to do it</b></summary>
@@ -218,9 +218,7 @@ An LALR parser works from the inside out: a project is ready before its employee
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/limits-dark.svg"><img src="docs/img/icons/limits-light.svg" alt="" width="26" align="absmiddle"></picture> Limits
 
-- **«Buenos Aires» is an error in `ciudad`.** The lexer takes two capitalized words without accents for a proper name, and in `calle`, `ciudad`, `país`, `version` and `firma_digital` the grammar only admits another kind of text. «San Martín» and «Resistencia» are fine.
 - **A reserved word cannot be a name.** A department called «Marketing» is an error, because that word is a position.
-- **`"link": null` is an error.** If there is no link, leave the key out.
 - **The 31st of February is accepted.** The assignment says that the day does not have to match the month.
 - **`\n` or `\u00f1`** inside a text are shown as they are written.
 
@@ -231,7 +229,7 @@ python3 -m pip install -r requirements.txt
 python3 -m unittest discover -s tests
 ```
 
-They are 43 tests and take a few seconds. They try each order of the grammar, with and without its optional keys, the files of [`jsons/`](jsons), each rule of the lexer and the buttons of the window. GitHub Actions runs them on Windows and Linux with each change, builds both programs and opens them.
+They are 45 tests and take a few seconds. They try each order of the grammar, with and without its optional keys, the files of [`jsons/`](jsons), each rule of the lexer and the buttons of the window. GitHub Actions runs them on Windows and Linux with each change, builds both programs and opens them.
 
 <details>
 <summary><b>Build the programs</b></summary>

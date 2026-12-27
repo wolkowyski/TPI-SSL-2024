@@ -164,7 +164,7 @@ Cada pedazo del texto, con su línea y su tipo. Ayuda a entender por qué el par
 | Empleado | **como están** | `nombre` `edad`? `cargo` `salario` `activo` `fecha_contratación` `proyectos`? |
 | Proyecto | **como están** | `nombre` `estado`? `fecha_inicio` `fecha_fin`? |
 
-Las que tienen un signo de pregunta pueden faltar o, salvo `link`, ser `null`.
+Las que tienen un signo de pregunta pueden faltar o ser `null`.
 
 - **`cargo`** es uno de `Product Analyst`, `Project Manager`, `UX designer`, `Marketing`, `Developer`, `Devops` o `DB admin`.
 - **`estado`** es uno de `To do`, `In progress`, `Canceled`, `Done` u `On hold`.
@@ -191,7 +191,7 @@ El orden está escrito en la propia gramática. Si las claves pueden ir en cualq
   <img src="docs/img/es/automaton-light.svg" alt="Los estados del parser entre las claves de un proyecto. Después de nombre acepta estado o fecha_inicio; después de estado, solo fecha_inicio; ahí el objeto puede terminar o seguir con fecha_fin. Cualquier otra clave es un error, y el mensaje dice qué acepta ese estado" width="100%">
 </picture>
 
-De ahí salen también los mensajes. PLY convierte la gramática en un parser LALR de 321 estados, y cada estado sabe qué tokens pueden seguir. Cuando llega otro, el programa lee esa lista y la muestra con los nombres de las claves.
+De ahí salen también los mensajes. PLY convierte la gramática en un parser LALR de 327 estados, y cada estado sabe qué tokens pueden seguir. Cuando llega otro, el programa lee esa lista y la muestra con los nombres de las claves.
 
 <details>
 <summary><b>Lo que cuesta, y otra forma de hacerlo</b></summary>
@@ -218,9 +218,7 @@ Un parser LALR trabaja de adentro hacia afuera: un proyecto está listo antes qu
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/limits-dark.svg"><img src="docs/img/icons/limits-light.svg" alt="" width="26" align="absmiddle"></picture> Límites
 
-- **«Buenos Aires» es un error en `ciudad`.** El lexer toma dos palabras con mayúscula y sin tildes como un nombre propio, y en `calle`, `ciudad`, `país`, `version` y `firma_digital` la gramática solo admite otro tipo de texto. «San Martín» y «Resistencia» pasan.
 - **Una palabra reservada no puede ser un nombre.** Un departamento llamado «Marketing» es un error, porque esa palabra es un cargo.
-- **`"link": null` es un error.** Si no hay link, sacá la clave.
 - **El 31 de febrero se acepta.** La consigna aclara que el día no tiene que corresponder al mes.
 - **`\n` o `\u00f1`** dentro de un texto se muestran como están escritos.
 
@@ -231,7 +229,7 @@ python3 -m pip install -r requirements.txt
 python3 -m unittest discover -s tests
 ```
 
-Son 43 pruebas y tardan unos segundos. Prueban cada orden de la gramática, con y sin sus claves opcionales, los archivos de [`jsons/`](jsons), cada regla del lexer y los botones de la ventana. GitHub Actions las corre en Windows y en Linux con cada cambio, arma los dos programas y los abre.
+Son 45 pruebas y tardan unos segundos. Prueban cada orden de la gramática, con y sin sus claves opcionales, los archivos de [`jsons/`](jsons), cada regla del lexer y los botones de la ventana. GitHub Actions las corre en Windows y en Linux con cada cambio, arma los dos programas y los abre.
 
 <details>
 <summary><b>Armar los programas</b></summary>

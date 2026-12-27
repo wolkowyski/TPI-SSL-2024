@@ -8,6 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'src'))
 
 import parser as P  # noqa: E402  (src/parser.py)
+from traductor_html import to_html  # noqa: E402
 
 SUBDEPARTMENTS = '"subdepartamentos": [{"nombre": "Sub"}]'
 DEPARTMENTS = '"departamentos": [{"nombre": "Dto", ' + SUBDEPARTMENTS + '}]'
@@ -66,6 +67,25 @@ class KeyOrders(unittest.TestCase):
         # As many as productions
         self.assertEqual(accepted, {'raiz': 11, 'direccion': 6, 'departamento': 8, 'subdepartamento': 11,
                                     'empresa': 4, 'empleado': 4, 'proyecto': 4})
+
+
+class Values(unittest.TestCase):
+    def company(self, address='null', link='', end=''):
+        return (f'{{"empresas": [{{"nombre_empresa": "SA", "fundacion": 2024, "direccion": {address}, "ingresos_anuales": 1.5, '
+                f'"pyme": true, {link} {DEPARTMENTS}}}]{end}}}')
+
+    def test_two_capitalized_words_are_a_text_too(self):
+        # The lexer calls them NOMBREPROPIO, and these keys only took a STRING: "Buenos Aires" was an error.
+        result = P.analyze(self.company(address='{"calle": "San Martin", "ciudad": "Buenos Aires", "pais": "Costa Rica"}',
+                                        end=', "version": "Version Uno", "firma_digital": "Juan Perez"'))
+        self.assertEqual(result.errors, [])
+        self.assertEqual(result.document['empresas'][0]['direccion'], {'calle': 'San Martin', 'ciudad': 'Buenos Aires', 'pais': 'Costa Rica'})
+        self.assertEqual((result.document['version'], result.document['firma_digital']), ('Version Uno', 'Juan Perez'))
+
+    def test_link_can_be_null_like_every_optional_key(self):
+        result = P.analyze(self.company(link='"link": null,'))
+        self.assertEqual(result.errors, [])
+        self.assertNotIn('<a ', to_html(result.document))
 
 
 class SyntaxErrors(unittest.TestCase):

@@ -7,8 +7,9 @@ productions, which spell out every allowed key order. Two things changed:
 - Each production returns its value (p[0]), so the parser builds the document
   tree and the HTML is generated at the end. In 2024 the HTML was written during
   the reductions, and the bottom-up order could misplace employees.
-- The productions the assignment allows but were missing are added: "version"
-  and "firma_digital" as null, "dirección": null, an empty project list, the
+- The productions the assignment allows but were missing are added: "version",
+  "firma_digital", "dirección" and "link" as null, an empty project list, a
+  proper name such as "Buenos Aires" where only a STRING was taken, the
   "Devops" job title and the comma missing in one root order.
 
 Usage:
@@ -115,17 +116,20 @@ def p_contenido_DIR_DET(p):
 
 
 def p_CIU(p):
-    'CIU : CIUDAD DOSPUNTOS STRING'
+    '''CIU : CIUDAD DOSPUNTOS STRING
+           | CIUDAD DOSPUNTOS NOMBREPROPIO'''
     p[0] = ('ciudad', _text(p[3]))
 
 
 def p_CAL(p):
-    'CAL : CALLE DOSPUNTOS STRING'
+    '''CAL : CALLE DOSPUNTOS STRING
+           | CALLE DOSPUNTOS NOMBREPROPIO'''
     p[0] = ('calle', _text(p[3]))
 
 
 def p_PAISNT(p):
-    'PAISNT : PAIS DOSPUNTOS STRING'
+    '''PAISNT : PAIS DOSPUNTOS STRING
+              | PAIS DOSPUNTOS NOMBREPROPIO'''
     p[0] = ('pais', _text(p[3]))
 
 
@@ -140,7 +144,8 @@ def p_contenido_PYMENT(p):
 
 
 def p_contenido_LINKNT(p):
-    'LINKNT : LINK DOSPUNTOS URL'
+    '''LINKNT : LINK DOSPUNTOS URL
+              | LINK DOSPUNTOS NULL'''
     p[0] = ('link', p[3])
 
 
@@ -281,12 +286,14 @@ def p_FE_CONT(p):
 def p_contenido_V(p):
     '''V : VERSION DOSPUNTOS VERSIONE
          | VERSION DOSPUNTOS STRING
+         | VERSION DOSPUNTOS NOMBREPROPIO
          | VERSION DOSPUNTOS NULL'''
     p[0] = ('version', _text(p[3]))
 
 
 def p_contenido_FD(p):
     '''FD : FIRMA_DIGITAL DOSPUNTOS STRING
+          | FIRMA_DIGITAL DOSPUNTOS NOMBREPROPIO
           | FIRMA_DIGITAL DOSPUNTOS NULL'''
     p[0] = ('firma_digital', _text(p[3]))
 
