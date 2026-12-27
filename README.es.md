@@ -45,7 +45,7 @@ Para JSON, el orden de las claves no significa nada. La consigna pedía algo má
 
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/keys-dark.svg"><img src="docs/img/icons/keys-light.svg" alt="" width="36" align="absmiddle"></picture><br>Algunas claves tienen un orden | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/questions-dark.svg"><img src="docs/img/icons/questions-light.svg" alt="" width="36" align="absmiddle"></picture><br>«Inválido» no alcanza | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/folder-dark.svg"><img src="docs/img/icons/folder-light.svg" alt="" width="36" align="absmiddle"></picture><br>Son cinco niveles |
 |:---:|:---:|:---:|
-| Las de una empresa, un empleado y un proyecto lo tienen. Las de un departamento o una dirección, no. Y varias pueden faltar. | Si una clave está fuera de lugar, querés saber cuál tenía que ir ahí. | Empresa, departamento, subdepartamento, empleado, proyecto. Para saber de quién es un proyecto, contás llaves. |
+| Las de una empresa o un proyecto lo tienen. Las de una dirección, no. Y algunas pueden faltar. | Si una clave está fuera de lugar, querés saber cuál tenía que ir ahí. | De la empresa hasta el proyecto. Para saber de quién es cada uno, contás llaves. |
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/what-dark.svg"><img src="docs/img/icons/what-light.svg" alt="" width="26" align="absmiddle"></picture> Qué hace
 
@@ -154,15 +154,15 @@ Cada pedazo del texto, con su línea y su tipo. Ayuda a entender por qué el par
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/notes-dark.svg"><img src="docs/img/icons/notes-light.svg" alt="" width="26" align="absmiddle"></picture> El documento
 
-| Objeto | Claves | Orden |
+| Objeto | Orden | Claves |
 |---|---|---|
-| Documento entero | `empresas` `version`? `firma_digital`? | cualquiera |
-| Empresa | `nombre_empresa` `fundación` `dirección`? `ingresos_anuales` `pyme` `link`? `departamentos` | **este** |
-| `dirección` | `calle` `ciudad` `país` | cualquiera |
-| Departamento | `nombre` `jefe`? `subdepartamentos` | cualquiera |
-| Subdepartamento | `nombre` `jefe`? `empleados`? | cualquiera |
-| Empleado | `nombre` `edad`? `cargo` `salario` `activo` `fecha_contratación` `proyectos`? | **este** |
-| Proyecto | `nombre` `estado`? `fecha_inicio` `fecha_fin`? | **este** |
+| Documento entero | cualquiera | `empresas` `version`? `firma_digital`? |
+| Empresa | **este** | `nombre_empresa` `fundación` `dirección`? `ingresos_anuales` `pyme` `link`? `departamentos` |
+| `dirección` | cualquiera | `calle` `ciudad` `país` |
+| Departamento | cualquiera | `nombre` `jefe`? `subdepartamentos` |
+| Subdepartamento | cualquiera | `nombre` `jefe`? `empleados`? |
+| Empleado | **este** | `nombre` `edad`? `cargo` `salario` `activo` `fecha_contratación` `proyectos`? |
+| Proyecto | **este** | `nombre` `estado`? `fecha_inicio` `fecha_fin`? |
 
 Las que tienen un signo de pregunta pueden faltar o, salvo `link`, ser `null`.
 

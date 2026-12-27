@@ -45,7 +45,7 @@ For JSON, the order of the keys means nothing. The assignment asked for somethin
 
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/keys-dark.svg"><img src="docs/img/icons/keys-light.svg" alt="" width="36" align="absmiddle"></picture><br>Some keys have an order | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/questions-dark.svg"><img src="docs/img/icons/questions-light.svg" alt="" width="36" align="absmiddle"></picture><br>«Invalid» is not enough | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/folder-dark.svg"><img src="docs/img/icons/folder-light.svg" alt="" width="36" align="absmiddle"></picture><br>It is five levels deep |
 |:---:|:---:|:---:|
-| Those of a company, an employee and a project do. Those of a department or an address do not. Some can be missing. | If a key is out of place, you want to know which one should have been there. | Company, department, subdepartment, employee, project. To know whose project it is, you count braces. |
+| Those of a company or a project do. Those of an address do not. And some can be missing. | If a key is out of place, you want to know which one should have been there. | From the company down to the project. To know whose project it is, you count braces. |
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/what-dark.svg"><img src="docs/img/icons/what-light.svg" alt="" width="26" align="absmiddle"></picture> What it does
 
@@ -154,15 +154,15 @@ Each piece of the text, with its line and its type. It helps to understand why t
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/notes-dark.svg"><img src="docs/img/icons/notes-light.svg" alt="" width="26" align="absmiddle"></picture> The document
 
-| Object | Keys | Order |
+| Object | Order | Keys |
 |---|---|---|
-| Whole document | `empresas` `version`? `firma_digital`? | any |
-| Company | `nombre_empresa` `fundación` `dirección`? `ingresos_anuales` `pyme` `link`? `departamentos` | **this one** |
-| `dirección` | `calle` `ciudad` `país` | any |
-| Department | `nombre` `jefe`? `subdepartamentos` | any |
-| Subdepartment | `nombre` `jefe`? `empleados`? | any |
-| Employee | `nombre` `edad`? `cargo` `salario` `activo` `fecha_contratación` `proyectos`? | **this one** |
-| Project | `nombre` `estado`? `fecha_inicio` `fecha_fin`? | **this one** |
+| Whole document | any | `empresas` `version`? `firma_digital`? |
+| Company | **this one** | `nombre_empresa` `fundación` `dirección`? `ingresos_anuales` `pyme` `link`? `departamentos` |
+| `dirección` | any | `calle` `ciudad` `país` |
+| Department | any | `nombre` `jefe`? `subdepartamentos` |
+| Subdepartment | any | `nombre` `jefe`? `empleados`? |
+| Employee | **this one** | `nombre` `edad`? `cargo` `salario` `activo` `fecha_contratación` `proyectos`? |
+| Project | **this one** | `nombre` `estado`? `fecha_inicio` `fecha_fin`? |
 
 The ones with a question mark can be missing or, except `link`, be `null`.
 
