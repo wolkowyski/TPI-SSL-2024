@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller: builds lexer.exe (console menu). Run from src/:  pyinstaller lexer.spec
+# PyInstaller: builds lexer(.exe), the console menu. Run by ../empaquetar.py
 
 a = Analysis(
     ['lexer.py'],

@@ -1,11 +1,11 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller: builds parser.exe (graphical interface, no console). Run from src/:  pyinstaller parser.spec
+# PyInstaller: builds parser(.exe), the graphical interface, without a console. Run by ../empaquetar.py
 
 a = Analysis(
     ['parser.py'],
     pathex=[],
     binaries=[],
-    datas=[('Chomsky.ico', '.')],
+    datas=[('Chomsky.ico', '.'), ('Chomsky.png', '.')],
     hiddenimports=['interfaz'],
     hookspath=[],
     hooksconfig={},
