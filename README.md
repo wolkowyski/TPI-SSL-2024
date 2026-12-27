@@ -157,12 +157,12 @@ Each piece of the text, with its line and its type. It helps to understand why t
 | Object | Order | Keys |
 |---|---|---|
 | Whole document | any | `empresas` `version`? `firma_digital`? |
-| Company | **this one** | `nombre_empresa` `fundación` `dirección`? `ingresos_anuales` `pyme` `link`? `departamentos` |
+| Company | **as shown** | `nombre_empresa` `fundación` `dirección`? `ingresos_anuales` `pyme` `link`? `departamentos` |
 | `dirección` | any | `calle` `ciudad` `país` |
 | Department | any | `nombre` `jefe`? `subdepartamentos` |
 | Subdepartment | any | `nombre` `jefe`? `empleados`? |
-| Employee | **this one** | `nombre` `edad`? `cargo` `salario` `activo` `fecha_contratación` `proyectos`? |
-| Project | **this one** | `nombre` `estado`? `fecha_inicio` `fecha_fin`? |
+| Employee | **as shown** | `nombre` `edad`? `cargo` `salario` `activo` `fecha_contratación` `proyectos`? |
+| Project | **as shown** | `nombre` `estado`? `fecha_inicio` `fecha_fin`? |
 
 The ones with a question mark can be missing or, except `link`, be `null`.
 

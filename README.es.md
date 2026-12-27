@@ -157,12 +157,12 @@ Cada pedazo del texto, con su línea y su tipo. Ayuda a entender por qué el par
 | Objeto | Orden | Claves |
 |---|---|---|
 | Documento entero | cualquiera | `empresas` `version`? `firma_digital`? |
-| Empresa | **este** | `nombre_empresa` `fundación` `dirección`? `ingresos_anuales` `pyme` `link`? `departamentos` |
+| Empresa | **como están** | `nombre_empresa` `fundación` `dirección`? `ingresos_anuales` `pyme` `link`? `departamentos` |
 | `dirección` | cualquiera | `calle` `ciudad` `país` |
 | Departamento | cualquiera | `nombre` `jefe`? `subdepartamentos` |
 | Subdepartamento | cualquiera | `nombre` `jefe`? `empleados`? |
-| Empleado | **este** | `nombre` `edad`? `cargo` `salario` `activo` `fecha_contratación` `proyectos`? |
-| Proyecto | **este** | `nombre` `estado`? `fecha_inicio` `fecha_fin`? |
+| Empleado | **como están** | `nombre` `edad`? `cargo` `salario` `activo` `fecha_contratación` `proyectos`? |
+| Proyecto | **como están** | `nombre` `estado`? `fecha_inicio` `fecha_fin`? |
 
 Las que tienen un signo de pregunta pueden faltar o, salvo `link`, ser `null`.
 
