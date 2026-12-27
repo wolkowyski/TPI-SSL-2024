@@ -2,6 +2,7 @@
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,6 +45,12 @@ class Tokens(unittest.TestCase):
         found, _ = types('"Juan Perez" "Fulano" "Calle Falsa 123"')
         self.assertEqual(found, ['NOMBREPROPIO', 'STRING', 'STRING'])
 
+    def test_proper_name_does_not_take_a_line_break(self):
+        # It hid the break, and the lines of the next errors were one short.
+        found, errors = tokenize('"Cosme\nFulanito"\n5')
+        self.assertEqual([(t.type, t.lineno) for t in found], [('INTEGER', 3)])
+        self.assertEqual([(e.line, e.column) for e in errors], [(1, 1), (2, 1), (2, 9)])
+
     def test_line_numbers(self):
         found, _ = tokenize('{\n  "nombre":\n  "X"\n}')
         self.assertEqual([t.lineno for t in found], [1, 2, 2, 3, 4])
@@ -71,6 +78,17 @@ class LexicalErrors(unittest.TestCase):
         self.assert_error('-5', 'negativos')
         self.assert_error('-5.25', 'negativos')
         self.assert_error('10.555', 'más de 2 decimales')
+
+    def test_very_long_numbers(self):
+        # An infinite float has no cents, and Python does not convert more than 4300 digits.
+        self.assert_error('9' * 5000, 'demasiado largo')
+        self.assert_error('9' * 400 + '.50', 'demasiado largo')
+
+    def test_space_that_cannot_be_seen(self):
+        found, errors = tokenize('"fundacion":\xa02005')
+        self.assertEqual([t.type for t in found], ['FUNDACION', 'DOSPUNTOS', 'INTEGER'])
+        self.assertEqual(str(errors[0]), "Error léxico en la línea 1, columna 13: espacio no permitido '\\xa0': "
+                                         "reemplazalo por uno común")
 
     def test_unquoted_value_is_reported_once(self):
         self.assert_error('{\n"nombre": Departamento Ventas,\n}', "'Departamento Ventas'", line=2)
@@ -101,10 +119,25 @@ class ConsoleMode(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn('errores léxicos:', result.stdout)
 
+    def test_file_with_a_byte_order_mark(self):
+        # Notepad can leave it at the beginning, and it is not part of the JSON.
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, 'bloc.json')
+            with open(path, 'w', encoding='utf-8-sig') as f:
+                f.write('{}')
+            self.assertEqual(self.run_lexer(path).returncode, 0)
+
     def test_unreadable_file_exits_with_2(self):
-        for path in ('no-existe.json', 'README.md'):
-            with self.subTest(path=path):
-                self.assertEqual(self.run_lexer(os.path.join(ROOT, path)).returncode, 2)
+        with tempfile.TemporaryDirectory() as folder:
+            os.mkdir(os.path.join(folder, 'carpeta.json'))
+            with open(os.path.join(folder, 'cp1252.json'), 'wb') as f:
+                f.write('"ñandú"'.encode('cp1252'))
+            for path, reason in ((os.path.join(ROOT, 'no-existe.json'), 'no existe'), (os.path.join(ROOT, 'README.md'), 'extensión'),
+                                 (os.path.join(folder, 'carpeta.json'), 'no se pudo leer'), (os.path.join(folder, 'cp1252.json'), 'UTF-8')):
+                with self.subTest(path=path):
+                    result = self.run_lexer(path)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn(reason, result.stdout)
 
 
 if __name__ == '__main__':

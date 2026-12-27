@@ -6,6 +6,9 @@ and column tracking, the validations the assignment asks for (dates, URLs,
 positive numbers, floats with up to two decimals) and an interactive mode that
 reads until end of file.
 
+The rules are tried in the order they are written. The last two, t_UNCLOSED and
+t_INVALID, take whatever the others left, so every character belongs to a rule.
+
 Run it on its own for the console menu:  python lexer.py [archivo.json]
 """
 import os
@@ -101,6 +104,9 @@ t_DOSPUNTOS = r'\:'
 
 t_ignore = ' \t\r'
 
+# Beyond this a float is infinite, and Python refuses to convert an integer of more than 4300 digits
+MAX_DIGITS = 300
+
 _URL_FORMAT = re.compile(r'(https?)://([A-Za-z0-9\-_]+(\.[A-Za-z0-9\-_]+)*)(:\d+)?(/[A-Za-z0-9\-_./#:]*)?$')
 
 
@@ -110,9 +116,20 @@ def find_column(lexdata, lexpos):
     return lexpos - line_start + 1
 
 
-def _error(t, message, kind="léxico"):
+def _error(t, message):
     """Record an error on the lexer that is analyzing the text."""
-    t.lexer.errors.append(AnalysisError(kind, t.lexer.lineno, find_column(t.lexer.lexdata, t.lexpos), message))
+    t.lexer.errors.append(AnalysisError('léxico', t.lineno, t.lexpos - t.lexer.line_start + 1, message))
+
+
+def _valid_number(t):
+    """Report the numbers the assignment does not allow. Returns whether the token is a good one."""
+    if t.value.startswith('-'):
+        _error(t, f'no se aceptan números negativos ({t.value})')
+    elif len(t.value) > MAX_DIGITS:
+        _error(t, f'número demasiado largo ({len(t.value)} caracteres)')
+    else:
+        return True
+    return False
 
 
 # Function rules: PLY tries them in this order, so the specific formats go
@@ -121,6 +138,7 @@ def _error(t, message, kind="léxico"):
 def t_newline(t):
     r'\n+'
     t.lexer.lineno += len(t.value)
+    t.lexer.line_start = t.lexer.lexpos
 
 
 def t_URL(t):
@@ -166,8 +184,7 @@ def t_VERSIONE(t):
 
 def t_FLOAT(t):
     r'-?\d+\.\d+'
-    if t.value.startswith('-'):
-        _error(t, f'no se aceptan números negativos ({t.value})')
+    if not _valid_number(t):
         return None
     if len(t.value.split('.')[1]) > 2:
         _error(t, f'el float {t.value} tiene más de 2 decimales')
@@ -178,8 +195,7 @@ def t_FLOAT(t):
 
 def t_INTEGER(t):
     r'-?\d+'
-    if t.value.startswith('-'):
-        _error(t, f'no se aceptan números negativos ({t.value})')
+    if not _valid_number(t):
         return None
     t.value = int(t.value)
     return t
@@ -192,7 +208,7 @@ def t_BOOLEAN(t):
 
 
 def t_NOMBREPROPIO(t):
-    r'"[A-Z]+[a-z]+\s[A-Z]+[a-z]+"'
+    r'"[A-Z]+[a-z]+[ ][A-Z]+[a-z]+"'
     t.type = reserved.get(t.value, 'NOMBREPROPIO')
     return t
 
@@ -203,39 +219,35 @@ def t_STRING(t):
     return t
 
 
-def t_error(t):
-    rest = t.value
-    if rest[0] == '"':
-        # A string that is never closed: report it once and skip the rest of the line.
-        end = rest.find('\n')
-        end = len(rest) if end == -1 else end
-        _error(t, f'string sin cerrar: {rest[:end].strip()}')
-        t.lexer.skip(end)
-        return
-    # Skip the whole invalid value (up to the next delimiter) instead of reporting it letter by letter.
-    match = re.match(r'[^\n{}\[\],:"]+', rest)
-    length = match.end() if match else 1
-    _error(t, f'símbolo no permitido {rest[:length].strip()!r} (¿falta encerrarlo entre comillas?)')
-    t.lexer.skip(length)
+def t_UNCLOSED(t):
+    r'"[^\n]*'
+    # A string that is never closed: report it once and skip the rest of the line.
+    _error(t, f'string sin cerrar: {t.value.strip()}')
 
 
-_base_lexer = lex.lex()
+def t_BLANK(t):
+    r'[^\S\n]+'
+    # The non-breaking space of a text copied from a web page, for example: it cannot be seen.
+    _error(t, f'espacio no permitido {t.value!r}: reemplazalo por uno común')
 
 
-def build_lexer():
-    """A fresh lexer (line 1, no errors) that shares the compiled rules."""
-    new = _base_lexer.clone()
-    new.lineno = 1
-    new.errors = []
-    return new
+def t_INVALID(t):
+    r'[^\n{}\[\],:"]+'
+    # The whole value, up to the next delimiter, instead of one error for each letter.
+    _error(t, f'símbolo no permitido {t.value.strip()!r} (¿falta encerrarlo entre comillas?)')
+
+
+# With the last three rules nothing is left for t_error, so it is not defined: NullLogger silences PLY's warning about
+# it. PLY would also be slow there: it copies the rest of the text for each error.
+_base_lexer = lex.lex(errorlog=lex.NullLogger())
 
 
 def tokenize(text):
     """Return (tokens, lexical errors) for a whole text."""
-    lexer = build_lexer()
+    lexer = _base_lexer.clone()
+    lexer.lineno, lexer.line_start, lexer.errors = 1, 0, []
     lexer.input(text)
-    found = list(iter(lexer.token, None))
-    return found, lexer.errors
+    return list(lexer), lexer.errors
 
 
 def describe(tok):
@@ -247,6 +259,22 @@ def describe(tok):
     if isinstance(tok.value, bool):
         return 'true' if tok.value else 'false'
     return str(tok.value)
+
+
+def read_json(path):
+    """The text of a .json file. Raises ValueError with the message for the user if it cannot be read."""
+    if not path.lower().endswith('.json'):
+        raise ValueError(f"'{path}' no tiene extensión .json")
+    try:
+        # utf-8-sig: Notepad may leave an invisible mark at the beginning
+        with open(path, encoding='utf-8-sig') as f:
+            return f.read()
+    except FileNotFoundError:
+        raise ValueError(f"no existe el archivo '{path}'") from None
+    except UnicodeDecodeError:
+        raise ValueError(f"'{path}' no está codificado en UTF-8") from None
+    except OSError as error:
+        raise ValueError(f"no se pudo leer '{path}' ({error.strerror})") from None
 
 
 # --------------------------------------------------------------------------
@@ -283,17 +311,10 @@ def read_until_eof():
 
 def analyze_file(path):
     """Analyze a .json file and return the exit code (EXIT_OK, EXIT_LEXICAL_ERRORS or EXIT_CANNOT_READ)."""
-    if not path.lower().endswith('.json'):
-        print(f"Error de ejecución: '{path}' no tiene extensión .json\n")
-        return EXIT_CANNOT_READ
     try:
-        with open(path, encoding='utf-8') as f:
-            text = f.read()
-    except FileNotFoundError:
-        print(f"Error de ejecución: no existe el archivo '{path}'\n")
-        return EXIT_CANNOT_READ
-    except UnicodeDecodeError:
-        print(f"Error de ejecución: '{path}' no está codificado en UTF-8\n")
+        text = read_json(path)
+    except ValueError as error:
+        print(f"Error de ejecución: {error}\n")
         return EXIT_CANNOT_READ
     return EXIT_OK if print_analysis(text) else EXIT_LEXICAL_ERRORS
 
@@ -324,9 +345,10 @@ def menu():
 
 
 if __name__ == '__main__':
-    if hasattr(sys.stdout, 'reconfigure'):
-        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     if len(sys.argv) > 1:
         sys.exit(analyze_file(sys.argv[1]))
-    else:
+    try:
         menu()
+    except KeyboardInterrupt:  # Ctrl+C
+        print()

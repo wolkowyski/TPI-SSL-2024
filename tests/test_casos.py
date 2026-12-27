@@ -5,7 +5,9 @@ the expected lines (the cátedra example lists its errors in identificacion-erro
 """
 import glob
 import os
+import shutil
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -61,10 +63,7 @@ class DocumentsWithErrors(unittest.TestCase):
 
 class TranslateFile(unittest.TestCase):
     def test_html_is_written_next_to_the_json(self):
-        import shutil
-        import tempfile
-        folder = tempfile.mkdtemp()
-        try:
+        with tempfile.TemporaryDirectory() as folder:
             source = os.path.join(folder, 'empresas.json')
             shutil.copy(os.path.join(ROOT, 'jsons', 'catedra', 'ejemplo.json'), source)
             result, html_path = P.translate_file(source)
@@ -72,8 +71,9 @@ class TranslateFile(unittest.TestCase):
             self.assertEqual(html_path, os.path.join(folder, 'empresas.html'))
             with open(html_path, encoding='utf-8') as f:
                 self.assertIn('<h1>Mc Donalds</h1>', f.read())
-        finally:
-            shutil.rmtree(folder)
+            result, html_path = P.translate_file(source, os.path.join(folder, 'no-existe', 'empresas.html'))
+            self.assertIsNone(html_path)
+            self.assertIn('no se pudo escribir', str(result.errors[0]))
 
     def test_execution_errors(self):
         result, html_path = P.translate_file(os.path.join(ROOT, 'no-existe.json'))
