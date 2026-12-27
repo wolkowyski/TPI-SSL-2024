@@ -1,195 +1,256 @@
-# TPI SSL 2024 · Intérprete JSON y traductor a HTML
+<div align="center">
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
-[![PLY](https://img.shields.io/badge/PLY-lex%20%2F%20yacc-555)](https://github.com/dabeaz/ply)
-[![Tkinter](https://img.shields.io/badge/GUI-Tkinter-informational)](https://docs.python.org/3/library/tkinter.html)
-[![Tests](https://github.com/wolkowyski/TPI-SSL-2024/actions/workflows/tests.yml/badge.svg)](https://github.com/wolkowyski/TPI-SSL-2024/actions/workflows/tests.yml)
-[![Release](https://github.com/wolkowyski/TPI-SSL-2024/actions/workflows/release.yml/badge.svg)](https://github.com/wolkowyski/TPI-SSL-2024/actions/workflows/release.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+<img src="docs/img/logo.svg" alt="Badge of Autómatas Infinitos: Alan Turing inside a ring that is the endless tape of his machine" width="170">
 
-**[⬇ Descargar los ejecutables para Windows](https://github.com/wolkowyski/TPI-SSL-2024/releases/latest)**: con `parser.exe` se abre la interfaz completa y no hace falta instalar Python.
+# TPI SSL 2024
 
-Trabajo Práctico Integrador de **Sintaxis y Semántica de los Lenguajes** (UTN FRRe, 2024).
-Es un intérprete para un formato JSON que describe *empresas*, con sus departamentos, subdepartamentos, empleados y proyectos. Valida el documento con un analizador léxico y uno sintáctico LALR, y lo traduce a una página HTML.
+**A JSON interpreter whose grammar knows the order of the keys, and that turns the file into a web page.**
 
-**Grupo Autómatas Infinitos** · [Braian Wolkowyski](https://github.com/wolkowyski)
+It reads files that describe companies: their departments, employees and projects.<br>The lexer and the parser are made with PLY. The program runs on Windows and Linux, and speaks Spanish.
 
-🎥 [Video de la presentación](https://youtu.be/CKHBG_Ex4EU) · 📄 [Consigna](doc/consigna/SSL2024-TPI_InterpreteJSON.pdf) · 📘 [Documentación completa](doc/Documentaci%C3%B3n%20-%20Carpeta%20Completa.pdf)
+<a href="https://github.com/wolkowyski/TPI-SSL-2024/releases/latest/download/interprete-json-windows-x64.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/en/download-windows-dark.svg"><img src="docs/img/en/download-windows-light.svg" alt="Download for Windows" height="46"></picture></a>
+<a href="https://github.com/wolkowyski/TPI-SSL-2024/releases/latest/download/interprete-json-linux-x64.tar.gz"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/en/download-linux-dark.svg"><img src="docs/img/en/download-linux-light.svg" alt="Download for Linux" height="46"></picture></a>
 
-> El código **tal cual se entregó en julio de 2024** está en [`entrega-2024/`](entrega-2024) (tag [`entrega-2024`](https://github.com/wolkowyski/TPI-SSL-2024/tree/entrega-2024)). La versión de `src/` conserva la gramática y la lógica de esa entrega, con los errores corregidos y algunas mejoras ([qué cambió](#qué-cambió-respecto-de-la-entrega)).
-> La recursada de 2025, con otra consigna, está en [TPI-SSL-2025](https://github.com/wolkowyski/TPI-SSL-2025).
+<a href="https://github.com/wolkowyski/TPI-SSL-2024/releases/latest"><img src="https://img.shields.io/github/v/release/wolkowyski/TPI-SSL-2024?style=flat-square&color=1C6EAC&label=version" alt="version"></a>
+<a href="https://github.com/wolkowyski/TPI-SSL-2024/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/wolkowyski/TPI-SSL-2024/tests.yml?branch=main&style=flat-square&label=tests" alt="tests"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6e7681?style=flat-square" alt="license: MIT"></a>
 
----
+<img src="https://img.shields.io/badge/Python%203.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
+<a href="https://github.com/dabeaz/ply"><img src="https://img.shields.io/badge/PLY-lex%20%2B%20yacc-0B2D47?style=flat-square" alt="PLY: lex + yacc"></a>
+<img src="https://img.shields.io/badge/Tkinter-6e7681?style=flat-square" alt="Tkinter">
 
-## Capturas
+**English** · [Español](README.es.md)
 
-| Documento correcto | Documento con errores |
-|---|---|
-| ![Interfaz con un documento correcto](capturas/interfaz-correcto.png) | ![Interfaz marcando las líneas con errores](capturas/interfaz-errores.png) |
+[The problem](#-the-problem) &nbsp;·&nbsp;
+[What it does](#-what-it-does) &nbsp;·&nbsp;
+[Installation](#-installation) &nbsp;·&nbsp;
+[Features](#-features) &nbsp;·&nbsp;
+[The document](#-the-document) &nbsp;·&nbsp;
+[How it works](#-how-it-works) &nbsp;·&nbsp;
+[Limits](#-limits) &nbsp;·&nbsp;
+[The group](#-the-group)
 
-HTML generado a partir de [`jsons/catedra/ejemplo.json`](jsons/catedra/ejemplo.json) (el archivo completo está en [`ejemplos/ejemplo.html`](ejemplos/ejemplo.html)):
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/img/tour-phone.webp">
+  <img src="docs/img/tour.webp" alt="A file is opened and analyzed: the result with its two companies, the table of tokens and the page in the browser, with departments, employees and a table of projects for each one" width="100%">
+</picture>
 
-![HTML generado](capturas/html-generado.png)
+<sub>From the file to the page. It is a real recording, with the example of the assignment.</sub>
 
-## Qué hace
+</div>
 
-```mermaid
-flowchart LR
-    A["Archivo .json<br/>o texto pegado"] --> L["Lexer<br/>ply.lex<br/>src/lexer.py"]
-    L -- tokens --> P["Parser LALR<br/>ply.yacc<br/>src/parser.py"]
-    P -- "árbol del documento" --> H["Traductor<br/>src/traductor_html.py"]
-    H --> O["archivo.html<br/>junto al .json"]
-    L -. "todos los errores léxicos" .-> E["Errores con línea,<br/>columna y qué se esperaba"]
-    P -. "primer error sintáctico" .-> E
-    I["Interfaz Tkinter<br/>src/interfaz.py"] --- L
-    I --- P
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/problem-dark.svg"><img src="docs/img/icons/problem-light.svg" alt="" width="26" align="absmiddle"></picture> The problem
+
+For JSON, the order of the keys means nothing. The assignment asked for something stricter, and a common reader does not see it:
+
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/keys-dark.svg"><img src="docs/img/icons/keys-light.svg" alt="" width="36" align="absmiddle"></picture><br>Some keys have an order | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/questions-dark.svg"><img src="docs/img/icons/questions-light.svg" alt="" width="36" align="absmiddle"></picture><br>«Invalid» is not enough | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/folder-dark.svg"><img src="docs/img/icons/folder-light.svg" alt="" width="36" align="absmiddle"></picture><br>It is five levels deep |
+|:---:|:---:|:---:|
+| Those of a company, an employee and a project do. Those of a department or an address do not. Some can be missing. | If a key is out of place, you want to know which one should have been there. | Company, department, subdepartment, employee, project. To know whose project it is, you count braces. |
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/what-dark.svg"><img src="docs/img/icons/what-light.svg" alt="" width="26" align="absmiddle"></picture> What it does
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/img/en/nest-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/img/en/nest-phone-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/en/nest-dark.svg">
+  <img src="docs/img/en/nest-light.svg" alt="The five levels of the file and what each one becomes in the page: the company is a heading h1, the department an h2, the subdepartment an h3, the employee an item of a list and the project a row of a table" width="100%">
+</picture>
+
+1. **The lexer cuts the text into tokens.** It knows 53 kinds. Each key has its own, and so does each position and each state: `"Developer"` is not one more text.
+2. **The parser puts the document together.** Its grammar lists the orders that are allowed, so a key out of place is a syntax error.
+3. **The page is written** next to the file, with the same name. If there is an error there is no page: the window marks the line and says what it expected.
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/install-dark.svg"><img src="docs/img/icons/install-light.svg" alt="" width="26" align="absmiddle"></picture> Installation
+
+<details open>
+<summary><b>Windows</b></summary>
+
+1. Download [`interprete-json-windows-x64.zip`](https://github.com/wolkowyski/TPI-SSL-2024/releases/latest/download/interprete-json-windows-x64.zip) and extract it.
+2. Double click `parser.exe` and press **Abrir JSON…**
+3. Choose `ejemplos/ejemplo.json`. It is analyzed right away, and **Ver en el navegador** opens its page.
+
+There is nothing else to install. The programs are not signed, so the first time Windows may ask: *More info*, *Run anyway*.
+
+</details>
+
+<details>
+<summary><b>Linux</b></summary>
+
+```bash
+curl -LO https://github.com/wolkowyski/TPI-SSL-2024/releases/latest/download/interprete-json-linux-x64.tar.gz
+tar xzf interprete-json-linux-x64.tar.gz
+cd interprete-json-linux-x64
+./parser ejemplos/ejemplo.json
 ```
 
-| Etapa | Archivo | Detalle |
+It needs a 64-bit system with glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36 and later.
+
+</details>
+
+<details>
+<summary><b>From the source code</b></summary>
+
+With [Python](https://www.python.org/downloads/) 3.10 or newer. On Windows, write `py` instead of `python3`. On Debian and Ubuntu, Tkinter is a package of its own: `sudo apt install python3-tk`.
+
+```bash
+git clone https://github.com/wolkowyski/TPI-SSL-2024.git
+cd TPI-SSL-2024
+python3 -m pip install -r requirements.txt
+python3 src/parser.py
+```
+
+With a file, `python3 src/parser.py jsons/catedra/ejemplo.json` writes its page from the console, without the window. It ends with code 0, or 1 if the document has errors.
+
+</details>
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/features-dark.svg"><img src="docs/img/icons/features-light.svg" alt="" width="26" align="absmiddle"></picture> Features
+
+### Which key was it expecting?
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/img/fix-phone.webp">
+  <img src="docs/img/fix.webp" alt="A project has fecha_fin before fecha_inicio. The program marks line 34 and says that it expected fecha_inicio. The two lines change places and the next analysis is correct" width="100%">
+</picture>
+
+The start of a project goes before its end. The message gives the line, the column, what it found and what should be there: *no se esperaba "fecha_fin": se esperaba "fecha_inicio"*. If several keys were possible, it names them all.
+
+### How many mistakes are there?
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/img/errors-phone.webp">
+  <img src="docs/img/errors.webp" alt="The example with errors of the assignment, with four red lines: a key with another name, an address with two dots in a row, a text without quotes and a date in month 55" width="100%">
+</picture>
+
+All the values that are badly written are shown at once: a date in month 55, an address with two dots in a row, a text without quotes, a negative number or one with three decimals. Of the syntax errors, only the first.
+
+### What did the lexer see?
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/img/tokens-phone.webp">
+  <img src="docs/img/tokens.webp" alt="Table of tokens with their line, their type and their value: PYME, DOSPUNTOS, BOOLEAN, LINK, URL" width="100%">
+</picture>
+
+Each piece of the text, with its line and its type. It helps to understand why the parser refused something that looks right.
+
+<details>
+<summary><b>The page of the example</b></summary>
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/img/page-phone.webp">
+  <img src="docs/img/page.webp" alt="Page of the first company of the example: its data, its departments with their heads, and each employee with a table of projects" width="100%">
+</picture>
+
+</details>
+
+### And without the window?
+
+<img src="docs/img/lexer.webp" alt="lexer in a console: the tokens of a file with their line, and at the end a number with three decimals on line 4, column 14" width="640">
+
+`lexer` does only the first step, in a console. It ends with code 0 if there are no lexical errors, 1 if there are and 2 if it could not read the file, so a script can use it. Without a file, it opens a menu to choose one or to write the text by hand.
+
+### And also
+
+<table><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/keys-dark.svg"><img src="docs/img/icons/keys-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>With&nbsp;the&nbsp;keyboard</b></td><td><code>Ctrl+O</code> opens a file and <code>F5</code> analyzes what is written.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/folder-dark.svg"><img src="docs/img/icons/folder-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Drop&nbsp;the&nbsp;file</b></td><td>On Windows, dragging a <code>.json</code> onto <code>parser.exe</code> opens it analyzed.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/notes-dark.svg"><img src="docs/img/icons/notes-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>Without&nbsp;a&nbsp;file</b></td><td>The text can be written or pasted, and corrected right there.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/report-dark.svg"><img src="docs/img/icons/report-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>With&nbsp;or&nbsp;without&nbsp;accents</b></td><td><code>fundación</code>, <code>dirección</code>, <code>país</code> and <code>fecha_contratación</code> are accepted both ways.</td></tr><tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/shield-dark.svg"><img src="docs/img/icons/shield-light.svg" alt="" width="22" align="absmiddle"></picture> &nbsp;<b>A&nbsp;safe&nbsp;page</b></td><td>The values are shown as text: a <code>&lt;script&gt;</code> written in the JSON does not run.</td></tr></table>
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/notes-dark.svg"><img src="docs/img/icons/notes-light.svg" alt="" width="26" align="absmiddle"></picture> The document
+
+| Object | Keys | Order |
 |---|---|---|
-| **Análisis léxico** | [`src/lexer.py`](src/lexer.py) | Lexer con `ply.lex`. Reconoce delimitadores, strings, nombres propios, enteros, floats, booleanos, `null`, versiones, **fechas** y **URLs**. Además tiene una palabra reservada para cada clave, cargo y estado. Valida lo que pide la consigna: fechas entre 1900 y 2099, URLs `http`/`https` con caracteres permitidos, números positivos y floats de hasta 2 decimales. |
-| **Análisis sintáctico** | [`src/parser.py`](src/parser.py) | Parser LALR con `ply.yacc`. La gramática enumera los órdenes de claves permitidos: fijo en *empresa*, *empleado* y *proyecto*, y libre en los demás objetos. Los elementos opcionales pueden faltar, valer `null` o venir vacíos. |
-| **Traducción a HTML** | [`src/traductor_html.py`](src/traductor_html.py) | Cada empresa va en un `<div>` con borde gris de 1px y padding de 20px. El nombre va en `<h1>`, el link en `<a>`, los departamentos en `<h2>` y los subdepartamentos en `<h3>`. Los empleados forman una lista `<ul>`/`<li>`, y debajo de cada uno hay una tabla con sus proyectos (una columna por atributo). |
-| **Interfaz gráfica** | [`src/interfaz.py`](src/interfaz.py) | Permite abrir o pegar un JSON y analizarlo con F5. Marca en rojo las líneas con errores, muestra la tabla de tokens y abre el HTML en el navegador. |
+| Whole document | `empresas` `version`? `firma_digital`? | any |
+| Company | `nombre_empresa` `fundación` `dirección`? `ingresos_anuales` `pyme` `link`? `departamentos` | **this one** |
+| `dirección` | `calle` `ciudad` `país` | any |
+| Department | `nombre` `jefe`? `subdepartamentos` | any |
+| Subdepartment | `nombre` `jefe`? `empleados`? | any |
+| Employee | `nombre` `edad`? `cargo` `salario` `activo` `fecha_contratación` `proyectos`? | **this one** |
+| Project | `nombre` `estado`? `fecha_inicio` `fecha_fin`? | **this one** |
 
-### Un fragmento de la gramática
+The ones with a question mark can be missing or, except `link`, be `null`.
 
-```text
-EMP        : N_EMP , FUN , DIR , IN_AN , PYMENT , LINKNT , DPTO
-           | N_EMP , FUN , IN_AN , PYMENT , DPTO
-           | ...                                   (dirección y link son opcionales)
-EMPLEADO_D : NAME , EDADNT , CARGONT , SALNT , ACT , FE_CONT , PROYECTOSNT
-           | ...                                   (edad y proyectos son opcionales)
-CARGONT    : CARGO : "Product Analyst" | "Project Manager" | "UX designer"
-           | "Marketing" | "Developer" | "Devops" | "DB admin"
-```
+- **`cargo`** is one of `Product Analyst`, `Project Manager`, `UX designer`, `Marketing`, `Developer`, `Devops` or `DB admin`.
+- **`estado`** is one of `To do`, `In progress`, `Canceled`, `Done` or `On hold`.
+- **Dates** are `YYYY-MM-DD`, from 1900 to 2099. **`salario`** and **`ingresos_anuales`** need a decimal point and have two decimals at most: `1250.0`, not `1250`.
+- **`link`** starts with `http://` or `https://`.
 
-La gramática completa está en [`doc/Gramática Completa.pdf`](doc/Gram%C3%A1tica%20Completa.pdf) y en los docstrings de [`src/parser.py`](src/parser.py).
+[`ejemplo.json`](jsons/catedra/ejemplo.json) is a whole document, and [`jsons/`](jsons) has 15 more, right and wrong.
 
-## Cómo ejecutarlo
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/how-dark.svg"><img src="docs/img/icons/how-light.svg" alt="" width="26" align="absmiddle"></picture> How it works
 
-### Ejecutables (Windows)
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/img/en/orders-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/img/en/orders-phone-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/en/orders-dark.svg">
+  <img src="docs/img/en/orders-light.svg" alt="The 8 orders in which the grammar accepts the keys of a department, and how many productions each object takes: 11 the whole document, 11 the subdepartment, 8 the department and 6 the address; 4 the company, the employee and the project, whose order is fixed" width="100%">
+</picture>
 
-En [Releases](https://github.com/wolkowyski/TPI-SSL-2024/releases/latest) hay dos ejecutables:
-- `parser.exe`: abre la interfaz gráfica. También acepta un `.json` como argumento, o que arrastres el archivo sobre el `.exe`.
-- `lexer.exe`: abre el menú de consola del analizador léxico.
+The order is written in the grammar itself. If the keys can go in any order, each order is a production of its own. If the order is fixed, there is one for each combination of the optional ones. What the parser accepts is already in order, so nothing checks it afterwards.
 
-Los genera GitHub Actions con PyInstaller y los ejecuta antes de publicarlos; `SHA256SUMS.txt` sirve para verificar la descarga. Los ejecutables originales de 2024 están en la release [v1.0](https://github.com/wolkowyski/TPI-SSL-2024/releases/tag/v1.0), dentro de la copia comprimida de la entrega.
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/img/en/automaton-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/img/en/automaton-phone-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/en/automaton-dark.svg">
+  <img src="docs/img/en/automaton-light.svg" alt="The states of the parser between the keys of a project. After nombre it accepts estado or fecha_inicio; after estado, only fecha_inicio; then the object can end or go on with fecha_fin. Any other key is an error, and the message lists what that state accepts" width="100%">
+</picture>
 
-### Desde el código
+That is also where the messages come from. PLY turns the grammar into a LALR parser with 321 states, and each state knows which tokens can follow. When another one arrives, the program reads that list and shows it with the names of the keys.
 
-```bash
-pip install -r requirements.txt
+<details>
+<summary><b>What it costs, and another way to do it</b></summary>
 
-python src/parser.py                                 # interfaz gráfica
-python src/parser.py jsons/catedra/ejemplo.json      # análisis por consola: genera jsons/catedra/ejemplo.html
-python src/lexer.py                                  # menú del lexer (modo interactivo, termina con Ctrl+Z / Ctrl+D)
-python src/lexer.py jsons/catedra/ejemplo.json       # tabla de tokens de un archivo
-```
+The productions grow very fast. The subdepartment has one required key and two optional ones, in any order: 11 productions. With one more optional key they would be 49. And as the parser stops at the first key it does not expect, it cannot tell you about two at once.
 
-El HTML se guarda junto al JSON, con el mismo nombre y extensión `.html`, como pide la consigna.
+[TPI-SSL-2025](https://github.com/wolkowyski/TPI-SSL-2025), by another group and for another assignment, does it the other way: a grammar of 8 rules that accepts any order, and a check afterwards that finds several mistakes at once.
 
-Con un archivo como argumento, los dos terminan con un código de salida que se puede usar desde un script: `parser.py` devuelve 0 si el documento es válido y 1 si tiene errores; `lexer.py` devuelve 0 sin errores léxicos, 1 con errores léxicos y 2 si no puede leer el archivo.
+</details>
 
-## Control de errores
+<details>
+<summary><b>How the code is organized</b></summary>
 
-Se informan **todos los errores léxicos** y el **primer error sintáctico**, cada uno con su tipo, línea, columna y el texto que lo causó. Si el error es sintáctico, también se indica qué se esperaba en ese lugar:
-
-```text
-$ python src/parser.py jsons/catedra/ejemplo-con-errores.json
-Error sintáctico en la línea 4, columna 7: no se esperaba "nombre": se esperaba "nombre_empresa"
-Error léxico en la línea 8, columna 15: URL inválida "https://www..mcdonalds.com.ar": el dominio no puede tener puntos seguidos ...
-Error léxico en la línea 12, columna 20: símbolo no permitido 'Departamento Ventas' (¿falta encerrarlo entre comillas?)
-Error léxico en la línea 23, columna 39: fecha "2023-55-10" fuera de rango: el mes debe estar entre 1 y 12
-
-$ python src/parser.py jsons/propios/con-errores/cargo-invalido.json
-Error sintáctico en la línea 169, columna 46: no se esperaba "Marketing developer": se esperaba "DB admin",
-"Developer", "Devops", "Marketing", "Product Analyst", "Project Manager" o "UX designer"
-```
-
-También se controlan los errores de ejecución: que el archivo no exista, que no tenga extensión `.json` o que no esté en UTF-8.
-
-## Qué cambió respecto de la entrega
-
-La gramática, los tokens y la estructura de módulos (lexer + parser + interfaz) son los de 2024. Estos son los cambios:
-
-| En la entrega de 2024 | Ahora |
+| File in `src/` | What it does |
 |---|---|
-| El HTML se escribía mientras el parser reducía producciones. Como el análisis es ascendente, los proyectos de un subdepartamento quedaban todos bajo el primer empleado (ver captura) y a veces aparecía `None` | Cada producción devuelve su valor (`p[0]`), se arma el árbol del documento y el HTML se genera al final |
-| Valores con comillas (`"Mc Donalds"`), fechas como `{'year': 2022, ...}` y tablas sin cerrar. Faltaban `</html>`, la codificación y el `<div>` por empresa | HTML5 válido en UTF-8 y con el formato de la consigna, con fechas `dd/mm/aaaa` y montos `$ 1.250,65` |
-| `while True: parser.parse()` volvía a analizar sin entrada, por eso siempre aparecía *"Se ha detenido el análisis"* | Se analiza una sola vez |
-| La ventana se creaba al importar el módulo y el HTML se guardaba como `archivo.json.html` en la carpeta del programa | Hay interfaz, modo consola y módulos que se pueden importar (por eso se pueden testear), y el HTML se guarda como `archivo.html` junto al JSON |
-| Errores léxicos sin número de línea, y un mensaje por cada letra de un valor sin comillas | Línea y columna en todos los errores; un solo mensaje por valor |
-| `"Marketing Devops"` era un único cargo y no se aceptaban las claves con tilde de la consigna | Cargos `Marketing` y `Devops` por separado; se aceptan `fundación`, `dirección`, `país` y `fecha_contratación`, con y sin tilde |
-| No se validaban la cantidad de decimales, los dominios de las URLs ni las fechas fuera de rango (quedaban como strings) | Se validan según la consigna |
-| Faltaba una coma en una de las producciones raíz, y `version`/`firma_digital` no podían ser `null` | Se corrigió la coma y se agregaron esas producciones |
+| [`lexer.py`](src/lexer.py) | The tokens, their regular expressions and the console version |
+| [`parser.py`](src/parser.py) | The grammar, in the comment of each function as PLY asks, and `analyze()`, which goes through the whole analysis |
+| [`traductor_html.py`](src/traductor_html.py) | The page |
+| [`interfaz.py`](src/interfaz.py) | The window. It only shows what `analyze()` returns |
 
-Así se veía el HTML de la entrega con el mismo `ejemplo.json`:
+An LALR parser works from the inside out: a project is ready before its employee, and the employee before the company. Each production returns its piece, and the page is written at the end, with the whole document.
 
-![HTML generado por la entrega de 2024](capturas/html-entrega-2024.png)
+</details>
 
-## Estructura
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/limits-dark.svg"><img src="docs/img/icons/limits-light.svg" alt="" width="26" align="absmiddle"></picture> Limits
 
-```text
-TPI-SSL-2024/
-├── src/
-│   ├── lexer.py            # Analizador léxico (ply.lex) + menú de consola
-│   ├── parser.py           # Gramática LALR (ply.yacc), análisis de archivos y línea de comandos
-│   ├── traductor_html.py   # Traducción del árbol a HTML
-│   ├── interfaz.py         # Interfaz gráfica (Tkinter)
-│   └── *.spec, *.ico       # Configuración e íconos de PyInstaller
-├── jsons/                  # Casos de prueba de la cátedra y propios (ver jsons/README.md)
-├── tests/                  # Pruebas con unittest
-├── ejemplos/               # HTML generado de ejemplo
-├── capturas/               # Imágenes del README
-├── doc/                    # Consigna, informes, gramática, guía, limitaciones y presentación
-└── entrega-2024/           # El código tal cual se entregó (borrador histórico)
-```
+- **«Buenos Aires» is an error in `ciudad`.** The lexer takes two capitalized words without accents for a proper name, and in `calle`, `ciudad`, `país`, `version` and `firma_digital` the grammar only admits another kind of text. «San Martín» and «Resistencia» are fine.
+- **A reserved word cannot be a name.** A department called «Marketing» is an error, because that word is a position.
+- **`"link": null` is an error.** If there is no link, leave the key out.
+- **The 31st of February is accepted.** The assignment says that the day does not have to match the month.
+- **`\n` or `\u00f1`** inside a text are shown as they are written.
 
-## Pruebas
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/dev-dark.svg"><img src="docs/img/icons/dev-light.svg" alt="" width="26" align="absmiddle"></picture> Contributing
 
 ```bash
-pip install -r requirements.txt
-python -m unittest discover -s tests -v
+python3 -m pip install -r requirements.txt
+python3 -m unittest discover -s tests
 ```
 
-- [`tests/test_casos.py`](tests/test_casos.py): pasa todos los archivos de [`jsons/`](jsons). Los correctos no deben dar errores, y los que tienen errores deben informarlos en las líneas esperadas.
-- [`tests/test_lexer.py`](tests/test_lexer.py): tokens, valores, cada validación léxica de la consigna y los códigos de salida de `lexer.py`.
-- [`tests/test_html.py`](tests/test_html.py): la estructura del HTML que pide la consigna y que cada proyecto quede debajo de su empleado. Este último es el error de orden de 2024.
+They are 43 tests and take about a second. They try each order of the grammar, with and without its optional keys, the files of [`jsons/`](jsons), each rule of the lexer and the buttons of the window. GitHub Actions runs them on Windows and Linux with each change, builds both programs and opens them.
 
-GitHub Actions corre `ruff` y las pruebas en Linux y Windows (Python 3.15, y 3.10 como mínimo). En cada PR además genera `lexer.exe` y `parser.exe` y los ejecuta: el lexer sobre el ejemplo de la cátedra (válido) y sobre el ejemplo con errores, y el parser abriendo su ventana.
-
-Para regenerar los ejecutables:
+<details>
+<summary><b>Build the programs</b></summary>
 
 ```bash
-pip install -r requirements-empaquetado.txt
-cd src
-pyinstaller parser.spec
-pyinstaller lexer.spec
+python3 -m pip install -r requirements-empaquetado.txt
+python3 empaquetar.py
 ```
 
-## Documentación
+It makes `parser` and `lexer` with PyInstaller and leaves the package in `dist/`. Each system builds its own.
 
-En [`doc/`](doc):
+</details>
 
-- [Consigna del TPI 2024](doc/consigna/SSL2024-TPI_InterpreteJSON.pdf), de la cátedra.
-- *Documentación - Carpeta Completa*: informe final con alianza, matriz de habilidades, identidad, gramática, lexer y parser (PDF y Word).
-- *Gramática Completa*, *Guía - Forma de ejecutar el programa* y *Limitaciones y Consideraciones* (PDF y Word).
-- *PowerPoint Presentación v.10*: la presentación de la exposición final.
-- [`doc/2da-entrega/`](doc/2da-entrega): el informe de la segunda entrega (lexer) y la gramática de la primera.
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/report-dark.svg"><img src="docs/img/icons/report-light.svg" alt="" width="26" align="absmiddle"></picture> The group
 
-## Límites
+**Autómatas Infinitos** made it as the final project of *Sintaxis y Semántica de los Lenguajes* (Syntax and Semantics of Languages), Information Systems Engineering, UTN Facultad Regional Resistencia, 2024. We are Elisa Brites, Junior Collazo, Carla Urturi and [Braian Leonel Wolkowyski](https://github.com/wolkowyski).
 
-- El análisis sintáctico se detiene en el primer error, igual que en la entrega. Los errores léxicos sí se informan todos.
-- Como pide la consigna, no se controla que el día corresponda al mes (por ejemplo, se acepta el 31 de febrero).
-- Los órdenes de claves permitidos están enumerados en la gramática, así que agregar una clave opcional multiplica las producciones. Se mantuvo así porque es la gramática que se entregó y defendió.
-- Los ejecutables son solo para Windows y no están firmados: Windows SmartScreen puede pedir confirmación. En Linux o macOS se usa desde el código.
-- [`entrega-2024/`](entrega-2024) queda tal cual se entregó: no pasa por `ruff` ni por las pruebas, y conserva sus errores (por ejemplo, el orden de los proyectos en el HTML).
+What we handed in is in [`entrega-2024/`](entrega-2024), untouched, and [what changed since then](docs/changes-since-2024.md) has its own page. There are also the [report](doc/Documentaci%C3%B3n%20-%20Carpeta%20Completa.pdf), the [grammar](doc/Gram%C3%A1tica%20Completa.pdf) and a [video](https://youtu.be/CKHBG_Ex4EU), all in Spanish.
 
-## Licencia
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/icons/license-dark.svg"><img src="docs/img/icons/license-light.svg" alt="" width="26" align="absmiddle"></picture> License
 
-[MIT](LICENSE) © 2024 Autómatas Infinitos.
-
----
-
-Parte del portafolio de [Braian Wolkowyski](https://github.com/wolkowyski).
+[MIT](LICENSE) © 2024 the four members of Autómatas Infinitos. It does not cover what is not ours: the [assignment](doc/consigna/SSL2024-TPI_InterpreteJSON.pdf) and the files of `jsons/catedra/`, which belong to the course, and the photos of Noam Chomsky and Alan Turing used as icons. The programs include [PLY](https://github.com/dabeaz/ply), Python and Tcl/Tk, whose licenses come with the download.
