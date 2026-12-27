@@ -1,6 +1,8 @@
 # -*- mode: python ; coding: utf-8 -*-
 # PyInstaller: builds parser(.exe), the graphical interface, without a console. Run by ../empaquetar.py
 
+import sys
+
 a = Analysis(
     ['parser.py'],
     pathex=[],
@@ -25,7 +27,7 @@ exe = EXE(
     name='parser',
     debug=False,
     bootloader_ignore_signals=False,
-    strip=False,
+    strip=sys.platform == 'linux',  # the Python of GitHub Actions has 25 MB of debugging symbols
     upx=False,
     runtime_tmpdir=None,
     console=False,
