@@ -231,7 +231,7 @@ python3 -m pip install -r requirements.txt
 python3 -m unittest discover -s tests
 ```
 
-Son 43 pruebas y tardan más o menos un segundo. Prueban cada orden de la gramática, con y sin sus claves opcionales, los archivos de [`jsons/`](jsons), cada regla del lexer y los botones de la ventana. GitHub Actions las corre en Windows y en Linux con cada cambio, arma los dos programas y los abre.
+Son 43 pruebas y tardan unos segundos. Prueban cada orden de la gramática, con y sin sus claves opcionales, los archivos de [`jsons/`](jsons), cada regla del lexer y los botones de la ventana. GitHub Actions las corre en Windows y en Linux con cada cambio, arma los dos programas y los abre.
 
 <details>
 <summary><b>Armar los programas</b></summary>
