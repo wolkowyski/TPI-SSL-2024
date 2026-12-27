@@ -91,12 +91,12 @@ class Window(unittest.TestCase):
         self.assertEqual(self.result(app)[2], 'HTML generado en una carpeta temporal: empresas #1.html')
 
     def test_window_fits_in_a_small_screen(self):
-        with mock.patch.object(tk.Misc, 'winfo_screenwidth', return_value=1024), \
+        with mock.patch.object(tk.Misc, 'winfo_screenwidth', return_value=900), \
                 mock.patch.object(tk.Misc, 'winfo_screenheight', return_value=600):
             app = self.open_window()
         app.deiconify()
         app.update()
-        self.assertEqual((app.winfo_width(), app.winfo_height()), (1024, 520))
+        self.assertEqual((app.winfo_width(), app.winfo_height()), (900, 520))
 
 
 if __name__ == '__main__':
