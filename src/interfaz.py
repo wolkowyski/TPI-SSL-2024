@@ -9,21 +9,16 @@ import sys
 import tempfile
 import tkinter as tk
 import webbrowser
+from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from lexer import describe
+from lexer import describe, read_json
 from parser import analyze, html_path_for
 from traductor_html import to_html
 
 APP_TITLE = 'Intérprete JSON → HTML · Autómatas Infinitos'
 FONT_CODE = ('Consolas', 11)
 COLOR_ERROR_LINE = '#fde2e2'
-
-
-def resource_path(name):
-    """Path of a bundled file, both from the sources and from the PyInstaller executable."""
-    base = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
-    return os.path.join(base, name)
 
 
 class Editor(tk.Frame):
@@ -44,6 +39,11 @@ class Editor(tk.Frame):
         scroll_x.grid(row=1, column=1, sticky='ew')
         self.rowconfigure(0, weight=1)
         self.columnconfigure(1, weight=1)
+        # The numbers do not scroll on their own: the wheel over them moves the text
+        self.gutter.bindtags((self.gutter, 'all'))
+        self.gutter.bind('<MouseWheel>', lambda e: self.text.event_generate('<MouseWheel>', delta=e.delta))
+        for button in ('<Button-4>', '<Button-5>'):  # the wheel on Linux
+            self.gutter.bind(button, lambda e, button=button: self.text.event_generate(button))
         self.text.tag_configure('error_line', background=COLOR_ERROR_LINE)
         self.text.bind('<<Modified>>', self._on_change)
         self._update_gutter()
@@ -88,21 +88,25 @@ class App(tk.Tk):
     def __init__(self, path=None):
         super().__init__()
         self.title(APP_TITLE)
-        self.geometry('1100x760')
+        # On a smaller screen it shrinks to fit: 80 pixels are for the title and the taskbar
+        width, height = min(1100, self.winfo_screenwidth()), min(760, self.winfo_screenheight() - 80)
+        fits = (width, height) == (1100, 760)
+        self.geometry(f'{width}x{height}' + ('' if fits else '+0+0'))
         self.minsize(760, 520)
-        try:
-            self.iconbitmap(resource_path('Chomsky.ico'))
-        except tk.TclError:
-            pass
+        icon = Path(__file__).with_name('Chomsky.ico')
+        if sys.platform == 'win32':
+            self.iconbitmap(icon)
+        else:  # only Windows reads .ico files
+            self.iconphoto(True, tk.PhotoImage(file=icon.with_suffix('.png')))
         self.current_path = None
         self.html_path = None
         self.last_html = None
         self._build()
+        self.unbind_class('Text', '<Control-o>')  # Tk's own Ctrl+O adds a line to the text
         self.bind('<Control-o>', lambda e: self.open_file())
         self.bind('<F5>', lambda e: self.run_analysis())
         if path:
             self.load(path)
-            self.run_analysis()
 
     # ---- layout -----------------------------------------------------------
     def _build(self):
@@ -154,21 +158,18 @@ class App(tk.Tk):
         path = filedialog.askopenfilename(title='Abrir archivo JSON', filetypes=[('Archivos JSON', '*.json')])
         if path:
             self.load(path)
-            self.run_analysis()
 
     def load(self, path):
-        if not path.lower().endswith('.json'):
-            messagebox.showerror('Archivo no válido', f'El archivo debe tener extensión .json:\n{path}')
-            return
+        """Open a file and analyze it. If it cannot be read, what was there stays."""
         try:
-            with open(path, encoding='utf-8') as f:
-                self.editor.set(f.read())
-        except (OSError, UnicodeDecodeError) as exc:
-            messagebox.showerror('No se pudo abrir el archivo', str(exc))
+            self.editor.set(read_json(path))
+        except ValueError as error:
+            messagebox.showerror('No se pudo abrir el archivo', str(error))
             return
         self.current_path = path
         folder = os.path.basename(os.path.dirname(os.path.abspath(path)))
         self.file_label.configure(text=f'{folder}/{os.path.basename(path)}')
+        self.run_analysis()
 
     def run_analysis(self):
         result = analyze(self.editor.get())
@@ -182,7 +183,8 @@ class App(tk.Tk):
             self.result.insert('end', '✔ Análisis correcto\n', 'ok')
             self.result.insert('end', f'{len(result.tokens)} tokens, {len(companies)} empresa(s): '
                                       f'{", ".join(c["nombre_empresa"] for c in companies)}.\n')
-            where = 'junto al archivo JSON' if self.current_path else 'en una carpeta temporal'
+            beside = self.current_path and self.html_path == html_path_for(self.current_path)
+            where = 'junto al archivo JSON' if beside else 'en una carpeta temporal'
             self.result.insert('end', f'HTML generado {where}: {os.path.basename(self.html_path)}\n')
             self.status.configure(text='Análisis correcto. Usá «Ver en el navegador» para abrir el HTML.')
             state = 'normal'
@@ -231,17 +233,26 @@ class App(tk.Tk):
     def save_html(self):
         path = filedialog.asksaveasfilename(title='Guardar HTML', defaultextension='.html',
                                             initialfile=f'{self._title()}.html', filetypes=[('HTML', '*.html')])
-        if path and self.last_html:
-            with open(path, 'w', encoding='utf-8') as f:
-                f.write(self.last_html)
+        if path:
+            try:
+                with open(path, 'w', encoding='utf-8') as f:
+                    f.write(self.last_html)
+            except OSError as error:
+                messagebox.showerror('No se pudo guardar el HTML', str(error))
+                return
             self.status.configure(text=f'HTML guardado en {path}')
 
     def view_html(self):
-        if self.html_path:
-            webbrowser.open(f'file:///{os.path.abspath(self.html_path)}')
+        webbrowser.open(Path(self.html_path).absolute().as_uri())
 
 
 def run(path=None):
+    # The Linux program carries its own libraries: the browser has to open with the ones of the system
+    if getattr(sys, 'frozen', False):
+        original = os.environ.pop('LD_LIBRARY_PATH_ORIG', None)
+        os.environ.pop('LD_LIBRARY_PATH', None)
+        if original:
+            os.environ['LD_LIBRARY_PATH'] = original
     App(path).mainloop()
 
 

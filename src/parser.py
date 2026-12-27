@@ -7,8 +7,9 @@ productions, which spell out every allowed key order. Two things changed:
 - Each production returns its value (p[0]), so the parser builds the document
   tree and the HTML is generated at the end. In 2024 the HTML was written during
   the reductions, and the bottom-up order could misplace employees.
-- The productions the assignment allows but were missing are added: "version"
-  and "firma_digital" as null, "dirección": null, an empty project list, the
+- The productions the assignment allows but were missing are added: "version",
+  "firma_digital", "dirección" and "link" as null, an empty project list, a
+  proper name such as "Buenos Aires" where only a STRING was taken, the
   "Devops" job title and the comma missing in one root order.
 
 Usage:
@@ -22,16 +23,10 @@ from dataclasses import dataclass, field
 
 import ply.yacc as yacc
 
-from lexer import TOKEN_LABELS, AnalysisError, build_lexer, describe, reserved, tokenize, tokens  # noqa: F401  (yacc needs `tokens`)
+from lexer import (  # noqa: F401  (yacc needs `tokens`)
+    TOKEN_LABELS, AnalysisError, describe, find_column, read_json, reserved, tokenize, tokens,
+)
 from traductor_html import to_html
-
-
-class _SyntaxStop(Exception):
-    """Raised from p_error: like the 2024 version, the analysis stops at the first syntax error."""
-
-    def __init__(self, error):
-        super().__init__(str(error))
-        self.error = error
 
 
 def _fields(p):
@@ -106,7 +101,7 @@ def p_contenido_DIR(p):
            | DIRECCION DOSPUNTOS ILLAVE NULL DLLAVE
            | DIRECCION DOSPUNTOS NULL
     '''
-    p[0] = ('direccion', p[4] if len(p) == 6 and isinstance(p[4], dict) else None)
+    p[0] = ('direccion', p[4] if len(p) == 6 else None)
 
 
 def p_contenido_DIR_DET(p):
@@ -121,17 +116,20 @@ def p_contenido_DIR_DET(p):
 
 
 def p_CIU(p):
-    'CIU : CIUDAD DOSPUNTOS STRING'
+    '''CIU : CIUDAD DOSPUNTOS STRING
+           | CIUDAD DOSPUNTOS NOMBREPROPIO'''
     p[0] = ('ciudad', _text(p[3]))
 
 
 def p_CAL(p):
-    'CAL : CALLE DOSPUNTOS STRING'
+    '''CAL : CALLE DOSPUNTOS STRING
+           | CALLE DOSPUNTOS NOMBREPROPIO'''
     p[0] = ('calle', _text(p[3]))
 
 
 def p_PAISNT(p):
-    'PAISNT : PAIS DOSPUNTOS STRING'
+    '''PAISNT : PAIS DOSPUNTOS STRING
+              | PAIS DOSPUNTOS NOMBREPROPIO'''
     p[0] = ('pais', _text(p[3]))
 
 
@@ -146,7 +144,8 @@ def p_contenido_PYMENT(p):
 
 
 def p_contenido_LINKNT(p):
-    'LINKNT : LINK DOSPUNTOS URL'
+    '''LINKNT : LINK DOSPUNTOS URL
+              | LINK DOSPUNTOS NULL'''
     p[0] = ('link', p[3])
 
 
@@ -233,7 +232,7 @@ def p_EMPLEADO(p):
                 | EMPLEADOS DOSPUNTOS NULL
                 | EMPLEADOS DOSPUNTOS ICORCHETE DCORCHETE
     '''
-    p[0] = ('empleados', p[4] if len(p) == 6 and isinstance(p[4], list) else [])
+    p[0] = ('empleados', p[4] if len(p) == 6 else [])
 
 
 def p_EMPLEADOSNT(p):
@@ -287,12 +286,14 @@ def p_FE_CONT(p):
 def p_contenido_V(p):
     '''V : VERSION DOSPUNTOS VERSIONE
          | VERSION DOSPUNTOS STRING
+         | VERSION DOSPUNTOS NOMBREPROPIO
          | VERSION DOSPUNTOS NULL'''
     p[0] = ('version', _text(p[3]))
 
 
 def p_contenido_FD(p):
     '''FD : FIRMA_DIGITAL DOSPUNTOS STRING
+          | FIRMA_DIGITAL DOSPUNTOS NOMBREPROPIO
           | FIRMA_DIGITAL DOSPUNTOS NULL'''
     p[0] = ('firma_digital', _text(p[3]))
 
@@ -302,7 +303,7 @@ def p_PROYECTOSNT(p):
                    | PROYECTOS DOSPUNTOS ICORCHETE ILLAVE DLLAVE DCORCHETE
                    | PROYECTOS DOSPUNTOS ICORCHETE DCORCHETE
                    | PROYECTOS DOSPUNTOS NULL'''
-    p[0] = ('proyectos', p[4] if len(p) == 6 and isinstance(p[4], list) else [])
+    p[0] = ('proyectos', p[4] if len(p) == 6 else [])
 
 
 def p_PROYECTO_R(p):
@@ -340,61 +341,43 @@ def p_FE_FIN(p):
     p[0] = ('fecha_fin', p[3])
 
 
-_HINTS = {
-    'COMA': 'sobra una coma o falta un valor antes',
-    'DLLAVE': 'falta un elemento obligatorio o sobra una coma antes del cierre',
-    'DCORCHETE': 'falta un elemento obligatorio o sobra una coma antes del cierre',
-    'STRING': 'clave mal escrita, valor no permitido o falta una coma antes',
-    'NOMBREPROPIO': 'clave mal escrita, valor no permitido o falta una coma antes',
-}
-_KEYS = {'NOMBRE_EMPRESA', 'FUNDACION', 'DIRECCION', 'CALLE', 'CIUDAD', 'PAIS', 'INGRESOS_ANUALES', 'PYME',
-         'LINK', 'DEPARTAMENTOS', 'NOMBRE', 'JEFE', 'SUBDEPARTAMENTOS', 'EMPLEADOS', 'EDAD', 'CARGO', 'SALARIO',
-         'ACTIVO', 'FECHA_CONTRATACION', 'PROYECTOS', 'ESTADOO', 'FECHA_INICIO', 'FECHA_FIN', 'VERSION',
-         'FIRMA_DIGITAL', 'EMPRESAS'}
+# --------------------------------------------------------------------------
+# Syntax errors
+# --------------------------------------------------------------------------
+
+class _SyntaxStop(Exception):
+    """Like the 2024 version, the analysis stops at the first syntax error. Carries its token, or None at the end."""
+
+
+def p_error(token):
+    raise _SyntaxStop(token)
 
 
 _VALUE_NAMES = {
     'STRING': 'un string', 'INTEGER': 'un entero', 'FLOAT': 'un float', 'BOOLEAN': 'true o false',
     'NULL': 'null', 'DATE': 'una fecha "AAAA-MM-DD"', 'URL': 'una URL', 'VERSIONE': 'una versión',
-    'NOMBREPROPIO': 'un nombre',
 }
-_FIRST_KEY = {}
-for _word, _type in reserved.items():
-    _FIRST_KEY.setdefault(_type, _word)
+# For a key that can be written in two ways, the first one of `reserved`
+_WORDS = {token_type: word for word, token_type in reversed(reserved.items())}
+_READABLE = {**_WORDS, **TOKEN_LABELS, **_VALUE_NAMES}
 
 
-def _expected_tokens():
-    """Readable list of the tokens the parser could accept in the state where it failed."""
-    try:
-        state = _parser.statestack[-1]
-        types = [t for t in _parser.action[state] if t != '$end']
-    except (AttributeError, IndexError, KeyError):
-        return []
-    if 'STRING' in types and 'NOMBREPROPIO' in types:
-        types.remove('NOMBREPROPIO')
-    names = [TOKEN_LABELS.get(t) or _VALUE_NAMES.get(t) or _FIRST_KEY.get(t, t) for t in types]
-    return sorted(set(names))
-
-
-def p_error(p):
-    if p is None:
-        lexdata = _current_text[0]
-        line = lexdata.count('\n') + 1
-        raise _SyntaxStop(AnalysisError(
-            'sintáctico', line, 1, 'el documento terminó antes de tiempo: falta cerrar una llave o un corchete'))
-    expected = _expected_tokens()
-    if expected and len(expected) <= 8:
-        hint = f'se esperaba {", ".join(expected[:-1]) + " o " + expected[-1] if len(expected) > 1 else expected[0]}'
-    elif p.type in _KEYS:
-        hint = f'la clave {describe(p)} no va en este lugar (revisá el orden de las claves o si falta una coma)'
+def _syntax_error(text, token):
+    """The error for a token that no production expects, with the ones the parser could accept in that state."""
+    if token is None:
+        return AnalysisError('sintáctico', text.count('\n') + 1, find_column(text, len(text)),
+                             'el documento terminó antes de tiempo: falta cerrar una llave o un corchete')
+    # NOMBREPROPIO is a kind of string, and never comes without STRING
+    types = set(_parser.action[_parser.statestack[-1]]) - {'NOMBREPROPIO'}
+    if types == {'$end'}:
+        hint = 'el documento ya había terminado'
     else:
-        hint = _HINTS.get(p.type, 'valor de un tipo que no corresponde a esta clave')
-    column = p.lexpos - p.lexer.lexdata.rfind('\n', 0, p.lexpos)
-    raise _SyntaxStop(AnalysisError('sintáctico', p.lineno, column, f'no se esperaba {describe(p)}: {hint}'))
+        *others, last = sorted(_READABLE[t] for t in types)
+        hint = f'se esperaba {", ".join(others) + " o " if others else ""}{last}'
+    return AnalysisError('sintáctico', token.lineno, find_column(text, token.lexpos), f'no se esperaba {describe(token)}: {hint}')
 
 
 _parser = yacc.yacc(debug=False, write_tables=False, errorlog=yacc.NullLogger())
-_current_text = ['']
 
 
 # --------------------------------------------------------------------------
@@ -417,16 +400,14 @@ def analyze(text):
 
     All the lexical errors are reported; the syntax analysis stops at the first error.
     """
-    found, lexical_errors = tokenize(text)
-    _current_text[0] = text
+    found, errors = tokenize(text)
+    pending = iter(found)
     try:
-        document = _parser.parse(text, lexer=build_lexer())
-        syntax_errors = []
+        document = _parser.parse(tokenfunc=lambda: next(pending, None))
     except _SyntaxStop as stop:
-        document = None
-        syntax_errors = [stop.error]
-    errors = sorted(lexical_errors + syntax_errors, key=lambda e: (e.line, e.column))
-    return Result(document if not errors else None, found, errors)
+        errors.append(_syntax_error(text, *stop.args))
+    errors.sort(key=lambda e: (e.line, e.column))
+    return Result(None if errors else document, found, errors)
 
 
 def html_path_for(json_path):
@@ -436,23 +417,25 @@ def html_path_for(json_path):
 
 def translate_file(json_path, html_path=None):
     """Analyze a .json file and, if it has no errors, write the HTML. Returns (Result, html path or None)."""
-    if not json_path.lower().endswith('.json'):
-        return Result(None, errors=[AnalysisError('de ejecución', 0, 0, f"'{json_path}' no tiene extensión .json")]), None
     try:
-        with open(json_path, encoding='utf-8') as f:
-            text = f.read()
-    except FileNotFoundError:
-        return Result(None, errors=[AnalysisError('de ejecución', 0, 0, f"no existe el archivo '{json_path}'")]), None
-    except UnicodeDecodeError:
-        return Result(None, errors=[AnalysisError('de ejecución', 0, 0, f"'{json_path}' no está en UTF-8")]), None
+        text = read_json(json_path)
+    except ValueError as error:
+        return _execution_error(str(error)), None
     result = analyze(text)
     if not result.ok:
         return result, None
     html_path = html_path or html_path_for(json_path)
     title = os.path.splitext(os.path.basename(json_path))[0]
-    with open(html_path, 'w', encoding='utf-8') as f:
-        f.write(to_html(result.document, title))
+    try:
+        with open(html_path, 'w', encoding='utf-8') as f:
+            f.write(to_html(result.document, title))
+    except OSError as error:
+        return _execution_error(f"no se pudo escribir '{html_path}' ({error.strerror})"), None
     return result, html_path
+
+
+def _execution_error(message):
+    return Result(None, errors=[AnalysisError('de ejecución', 0, 0, message)])
 
 
 def main(argv=None):
@@ -466,8 +449,6 @@ def main(argv=None):
         run(opts.archivo)
         return 0
 
-    if hasattr(sys.stdout, 'reconfigure'):
-        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     result, html_path = translate_file(opts.archivo, opts.salida)
     if result.ok:
         empresas = len(result.document.get('empresas', []))
@@ -480,4 +461,6 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
+    if sys.stdout:  # parser.exe has no console
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     sys.exit(main())

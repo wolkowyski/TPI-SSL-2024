@@ -25,6 +25,10 @@ class Structure(unittest.TestCase):
         cls.document = load('ejemplo.json')
         cls.html = to_html(cls.document, 'ejemplo')
 
+    def test_page_of_the_example_is_up_to_date(self):
+        with open(os.path.join(ROOT, 'ejemplos', 'ejemplo.html'), encoding='utf-8') as f:
+            self.assertEqual(self.html, f.read())
+
     def test_valid_page(self):
         self.assertTrue(self.html.startswith('<!DOCTYPE html>'))
         self.assertIn('<meta charset="utf-8">', self.html)

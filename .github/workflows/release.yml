@@ -1,66 +1,100 @@
 name: Release
 
-# Builds lexer.exe and parser.exe with PyInstaller and runs them on every pull
-# request. Pushing a tag such as v1.1 also publishes them in a draft release.
+# Builds the packages of the download buttons with empaquetar.py and opens both
+# programs on Windows and on Linux, on every pull request. Pushing a tag such as
+# v1.2 also uploads them to its release and publishes it.
 on:
   push:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    runs-on: windows-latest
+    name: ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: windows, os: windows-latest }
+          # Ubuntu 22.04: with an older glibc the programs work on more distributions
+          - { system: linux, os: ubuntu-22.04 }
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
-        working-directory: src
+    env:
+      PACKAGE: dist/interprete-json-${{ matrix.system }}-x64
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-      - run: pip install -r ../requirements-empaquetado.txt
-      - run: pyinstaller lexer.spec
-      - run: pyinstaller parser.spec
-
-      - name: lexer.exe accepts the assignment example
+      - run: pip install -r requirements-empaquetado.txt
+      # The window has a ✔ and a ✘. The libXft of Ubuntu 22.04 (2.3.4) breaks the memory when it draws one in color, and
+      # the program closes on every system with Noto Color Emoji, which is the usual one.
+      - name: A libXft that can draw emojis in color
+        if: matrix.system == 'linux'
+        working-directory: ${{ runner.temp }}
         run: |
-          ./dist/lexer.exe ../jsons/catedra/ejemplo.json < /dev/null > salida.txt
-          tail -3 salida.txt
-          grep -q "Sin errores léxicos" salida.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxft-dev > /dev/null
+          curl -sSfLO https://www.x.org/releases/individual/lib/libXft-2.3.8.tar.xz
+          echo "5e8c3c4bc2d4c0a40aef6b4b38ed2fb74301640da29f6528154b5009b1c6dd49  libXft-2.3.8.tar.xz" | sha256sum -c
+          tar xf libXft-2.3.8.tar.xz && cd libXft-2.3.8
+          ./configure --prefix=/usr/local --disable-static > /dev/null && make -s -j4 && sudo make -s install && sudo ldconfig
+      - run: python empaquetar.py
 
-      - name: lexer.exe fails on the example with errors
+      - name: lexer accepts the example of the assignment and fails on the one with errors
         run: |
-          set +e
-          ./dist/lexer.exe ../jsons/catedra/ejemplo-con-errores.json < /dev/null > /dev/null
-          test $? -eq 1
+          "$PACKAGE/lexer" "$PACKAGE/ejemplos/ejemplo.json" > "$RUNNER_TEMP/salida.txt"
+          grep "544 tokens reconocidos" "$RUNNER_TEMP/salida.txt"
+          code=0; "$PACKAGE/lexer" "$PACKAGE/ejemplos/ejemplo-con-errores.json" || code=$?
+          test $code -eq 1
 
+      # Both programs start with the example, so they also analyze it, draw the ✔ and write its page
       - name: parser.exe opens its window
+        if: matrix.system == 'windows'
         shell: pwsh
         run: |
-          $p = Start-Process .\dist\parser.exe -PassThru
+          $p = Start-Process "$env:PACKAGE/parser.exe" (Resolve-Path "$env:PACKAGE/ejemplos/ejemplo.json") -PassThru
           $window = $null
           foreach ($i in 1..60) {
             Start-Sleep 1
             $window = Get-Process parser -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1
             if ($window) { break }
           }
+          Start-Sleep 2
+          $alive = $window -and -not $p.HasExited
           # A one-file exe is a bootloader plus a child process: close both
           taskkill /PID $p.Id /T /F | Out-Null
-          if (-not $window) { throw "parser.exe did not open a window" }
+          if (-not $alive) { throw "parser.exe did not open a window" }
           "Window: $($window.MainWindowTitle)"
           # A crash at startup also opens a window, titled "Unhandled exception..."
           if ($window.MainWindowTitle -notlike "Int*rprete JSON*") { throw "Unexpected window: $($window.MainWindowTitle)" }
+          Remove-Item "$env:PACKAGE/ejemplos/ejemplo.html" -ErrorAction Stop
 
-      - run: cd dist && sha256sum lexer.exe parser.exe > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: parser opens its window on a Debian that has no Python
+        if: matrix.system == 'linux'
+        run: |
+          docker run --init --rm -v "$PWD/$PACKAGE:/program:ro" debian:12-slim sh -c '
+            apt-get update -qq && apt-get install -y -qq --no-install-recommends xvfb x11-utils fonts-noto-color-emoji > /dev/null
+            ! command -v python3 || exit 1
+            cp /program/ejemplos/ejemplo.json /tmp
+            Xvfb :9 & sleep 1; export DISPLAY=:9
+            /program/parser /tmp/ejemplo.json & program=$!
+            for i in $(seq 30); do sleep 1; xwininfo -root -tree | grep "Aut.*matas Infinitos" && break; done
+            sleep 3
+            kill -0 $program && grep -c "</html>" /tmp/ejemplo.html'
+
       - uses: actions/upload-artifact@v7
         with:
-          name: ejecutables
+          name: ${{ matrix.system }}
           path: |
-            src/dist/lexer.exe
-            src/dist/parser.exe
-            src/dist/SHA256SUMS.txt
+            dist/*.zip
+            dist/*.tar.gz
 
   release:
     if: startsWith(github.ref, 'refs/tags/')
@@ -68,12 +102,18 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: ejecutables
-          path: ejecutables
-      - uses: softprops/action-gh-release@v3
-        with:
-          draft: true
-          files: ejecutables/*
+          path: files
+          merge-multiple: true
+      - run: cd files && sha256sum * | tee ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .
+      # The notes are written in a draft of the release before the tag is pushed
+      - run: |
+          gh release view "$TAG" || gh release create "$TAG" --draft --title "$TAG" --generate-notes
+          gh release upload "$TAG" files/* --clobber
+          gh release edit "$TAG" --draft=false --latest

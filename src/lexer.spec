@@ -1,5 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller: builds lexer.exe (console menu). Run from src/:  pyinstaller lexer.spec
+# PyInstaller: builds lexer(.exe), the console menu. Run by ../empaquetar.py
+
+import sys
 
 a = Analysis(
     ['lexer.py'],
@@ -25,7 +27,7 @@ exe = EXE(
     name='lexer',
     debug=False,
     bootloader_ignore_signals=False,
-    strip=False,
+    strip=sys.platform == 'linux',  # the Python of GitHub Actions has 25 MB of debugging symbols
     upx=False,
     runtime_tmpdir=None,
     console=True,
